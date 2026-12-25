@@ -590,23 +590,20 @@
     },
     "net_colors": {},
     "netclass_assignments": {
-      "+15V": [
-        "GATE_DRIVE"
+      "/HV_IN_RAW": [
+        "HV_POWER"
       ],
-      "+5V": [
-        "LOGIC_5V"
+      "/HV_100V": [
+        "HV_POWER"
       ],
-      "/BOOT_A": [
-        "GATE_DRIVE"
+      "GNDPWR": [
+        "HV_POWER"
       ],
-      "/BOOT_B": [
-        "GATE_DRIVE"
+      "/M_PLUS": [
+        "HV_POWER"
       ],
-      "/BOOT_R1": [
-        "GATE_DRIVE"
-      ],
-      "/BOOT_R2": [
-        "GATE_DRIVE"
+      "/M_MINUS": [
+        "HV_POWER"
       ],
       "/BRK_SW": [
         "HV_POWER"
@@ -626,18 +623,6 @@
       "/G_Q5": [
         "GATE_DRIVE"
       ],
-      "/HV_100V": [
-        "HV_POWER"
-      ],
-      "/HV_IN_RAW": [
-        "HV_POWER"
-      ],
-      "/M_MINUS": [
-        "HV_POWER"
-      ],
-      "/M_PLUS": [
-        "HV_POWER"
-      ],
       "/OUT_Q1": [
         "GATE_DRIVE"
       ],
@@ -653,11 +638,26 @@
       "/OUT_Q5": [
         "GATE_DRIVE"
       ],
-      "GND": [
+      "/BOOT_A": [
+        "GATE_DRIVE"
+      ],
+      "/BOOT_B": [
+        "GATE_DRIVE"
+      ],
+      "/BOOT_R1": [
+        "GATE_DRIVE"
+      ],
+      "/BOOT_R2": [
+        "GATE_DRIVE"
+      ],
+      "+15V": [
+        "GATE_DRIVE"
+      ],
+      "+5V": [
         "LOGIC_5V"
       ],
-      "GNDPWR": [
-        "HV_POWER"
+      "GND": [
+        "LOGIC_5V"
       ]
     },
     "netclass_patterns": []
