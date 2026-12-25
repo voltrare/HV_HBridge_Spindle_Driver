@@ -84,6 +84,7 @@
 "R25","10k","Resistor_SMD:R_1206_3216Metric","1",""
 "R26","10k","Resistor_SMD:R_1206_3216Metric","1",""
 "R27","10k","Resistor_SMD:R_1206_3216Metric","1",""
+"R28","15k","Resistor_SMD:R_1206_3216Metric","1",""
 "U1","1ED3122MU12H","Package_SO:SOIC-8_7.5x5.85mm_P1.27mm","1",""
 "U2","1ED3122MU12H","Package_SO:SOIC-8_7.5x5.85mm_P1.27mm","1",""
 "U3","1ED3122MU12H","Package_SO:SOIC-8_7.5x5.85mm_P1.27mm","1",""
