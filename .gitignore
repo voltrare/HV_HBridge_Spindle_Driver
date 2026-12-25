@@ -1,0 +1,14 @@
+# KiCad temporary / lock / backup files
+*-backups/
+*.lck
+*.kicad_prl
+*-save.*
+fp-info-cache
+sym-lib-table.bak
+fp-lib-table.bak
+*.bak
+*.bck
+*.tmp
+~*
+.DS_Store
+Thumbs.db

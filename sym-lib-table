@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "HV_Spindle_Local")(type "KiCad")(uri "${KIPRJMOD}/HV_Spindle_Local.kicad_sym")(options "")(descr "Local verified symbols for HV H-Bridge Spindle Driver"))
+)
