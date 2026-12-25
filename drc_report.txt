@@ -1,5 +1,5 @@
 ** Drc report for HV_HBridge_Spindle_Driver.kicad_pcb **
-** Created on 2026-12-25T16:53:05 **
+** Created on 2026-12-25T21:25:03 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **
