@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Fab Simulation Results — 100V / 10A H-Bridge CNC Spindle Driver (Rev 2)</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --panel: #111827;
+    --panel2: #172133;
+    --border: #25344e;
+    --text: #eef3fb;
+    --muted: #98a9c4;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 85% 0%, #14243e 0%, var(--bg) 48%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 72px; }
+
+  /* Hero Verdict Banner */
+  .hero {
+    background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.08));
+    border: 1px solid rgba(52,211,153,0.45);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    padding: 6px 14px; border-radius: 999px;
+    background: #10b981; color: #04130f; letter-spacing: 0.02em;
+  }
+  .hero h1 { margin: 10px 0 6px; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; }
+  .hero p { margin: 0; color: #cbd8ec; font-size: 15px; }
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .hstat {
+    background: rgba(11,15,23,0.72); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .hstat .hlbl { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .hstat .hval { font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--green); margin-top: 2px; }
+
+  /* Quick Nav */
+  .nav-bar {
+    position: sticky; top: 10px; z-index: 20;
+    background: rgba(17,24,39,0.92); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px; margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  }
+  .nav-bar a {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px; transition: all 0.14s;
+    border: 1px solid transparent;
+  }
+  .nav-bar a:hover { color: var(--text); background: var(--panel2); border-color: var(--cyan); }
+  .nav-bar a .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); margin-right: 6px; vertical-align: middle;
+  }
+
+  /* Golden Rules Card */
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 22px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .card .lead { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+
+  .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 780px) { .rules-grid { grid-template-columns: 1fr; } }
+  .rule {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 15px; font-size: 14px;
+  }
+  .rule .rtag {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 5px; display: inline-block; margin-bottom: 6px;
+  }
+  .rtag.green { background: rgba(52,211,153,0.16); color: var(--green); }
+  .rtag.amber { background: rgba(251,191,36,0.16); color: var(--amber); }
+  .rtag.cyan  { background: rgba(56,189,248,0.16); color: var(--cyan); }
+  .rtag.rose  { background: rgba(251,113,133,0.16); color: var(--rose); }
+  .rule strong { color: #ffffff; }
+
+  /* Testbench Result Section */
+  .tb-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; margin-bottom: 24px;
+    scroll-margin-top: 72px;
+  }
+  .tb-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+    gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .tb-id {
+    font-family: var(--mono); font-size: 12px; color: var(--cyan); font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .tb-head h3 { margin: 2px 0 4px; font-size: 20px; }
+  .tb-one-liner { margin: 0; color: #a7f3d0; font-size: 14.5px; }
+  .pass-badge {
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    padding: 6px 14px; border-radius: 8px;
+    background: rgba(16,185,129,0.16); color: var(--green);
+    border: 1px solid rgba(52,211,153,0.45);
+  }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: #0c1320; border: 1px solid #1e2d47; border-radius: 10px; padding: 10px 12px;
+  }
+  .kpi .klbl { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .kpi .kval { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .kpi .ksub { font-size: 11.5px; color: var(--green); margin-top: 2px; }
+  .kpi .ksub.warn { color: var(--amber); }
+
+  .plot-wrap {
+    background: #060a10; border: 1px solid #223049; border-radius: 12px;
+    padding: 8px; margin-bottom: 16px; cursor: zoom-in; position: relative;
+  }
+  .plot-wrap img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  .zoom-hint {
+    position: absolute; right: 16px; bottom: 14px;
+    background: rgba(11,15,23,0.86); color: var(--muted);
+    font-family: var(--mono); font-size: 11px; padding: 4px 8px;
+    border-radius: 6px; border: 1px solid var(--border);
+  }
+
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .guide-grid { grid-template-columns: 1fr; } }
+  .guide-box {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; font-size: 14px;
+  }
+  .guide-box h4 {
+    margin: 0 0 8px; font-size: 13.5px; font-family: var(--mono);
+    color: var(--cyan); text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .guide-box ul { margin: 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 6px; color: #d5e0f0; }
+  .guide-box li strong { color: #ffffff; }
+  .swatch {
+    display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+    margin-right: 5px; vertical-align: -1px;
+  }
+  .callout-warn {
+    margin-top: 12px; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.4);
+    border-radius: 10px; padding: 11px 14px; font-size: 13.5px; color: #fef3c7;
+  }
+  .callout-warn strong { color: var(--amber); }
+
+  /* PCB Renders */
+  .pcb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .pcb-grid { grid-template-columns: 1fr; } }
+  .pcb-box {
+    background: #080c13; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; text-align: center; cursor: zoom-in;
+  }
+  .pcb-box img { width: 100%; max-width: 480px; height: auto; border-radius: 8px; }
+  .pcb-box .cap { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* Lightbox modal */
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(4,7,13,0.93); padding: 24px;
+    justify-content: center; align-items: center; cursor: zoom-out;
+  }
+  .modal.open { display: flex; }
+  .modal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; border: 1px solid var(--border); }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: 12.5px;
+    border-top: 1px solid var(--border); padding-top: 16px; margin-top: 24px;
+  }
+  code { font-family: var(--mono); font-size: 12.5px; color: #bae6fd; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO VERDICT -->
+  <section class="hero">
+    <div>
+      <span class="verdict-pill">&#10004; GO FOR JLCPCB FABRICATION · 7 / 7 PASSED</span>
+      <h1>Rev 2 SPICE Verification Dashboard</h1>
+      <p>Every part of your <strong>100V / 500W H-Bridge CNC Spindle Driver</strong> — including a worst-case <strong>110V / 12,300 RPM coupled spinning motor</strong> — was simulated in KiCad 10's <strong>ngspice-46</strong> using real datasheet models and your routed PCB trace inductances. <strong>No component changes are needed before ordering your boards.</strong></p>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hlbl">ERC / DRC Errors</div><div class="hval">0 / 0</div></div>
+      <div class="hstat"><div class="hlbl">Isolation Gap</div><div class="hval">8.85 mm</div></div>
+      <div class="hstat"><div class="hlbl">Shoot-Through</div><div class="hval">0 Overlap</div></div>
+      <div class="hstat"><div class="hlbl">3.3V FPGA Idle ~EN</div><div class="hval">3.00 V (Safe)</div></div>
+    </div>
+  </section>
+
+  <!-- STICKY NAV -->
+  <nav class="nav-bar">
+    <a href="#rules">Golden Rules</a>
+    <a href="#tb1"><span class="dot"></span>TB1: FPGA Safety</a>
+    <a href="#tb2"><span class="dot"></span>TB2: Dead-Time</a>
+    <a href="#tb3"><span class="dot"></span>TB3: Gate Ringing</a>
+    <a href="#tb4"><span class="dot"></span>TB4: Bootstrap</a>
+    <a href="#tb5"><span class="dot"></span>TB5: 500W Motor</a>
+    <a href="#tb6"><span class="dot"></span>TB6: Active Brake</a>
+    <a href="#tb7"><span class="dot"></span>TB7: Worst-Case Motor</a>
+    <a href="#pcb">PCB &amp; Order Specs</a>
+  </nav>
+
+  <!-- 4 GOLDEN RULES -->
+  <section class="card" id="rules">
+    <h2>The 4 Things You MUST Remember (From Simulation)</h2>
+    <p class="lead">Your PCB circuit is verified good to fabricate as-is. Keep these 4 rules in mind when ordering, soldering, and coding your FPGA:</p>
+    <div class="rules-grid">
+      <div class="rule">
+        <span class="rtag green">1 · JLCPCB ORDER</span><br>
+        Upload <code>fab/HV_HBridge_Spindle_Driver_JLCPCB_Gerbers.zip</code> from <code>main</code> and pick <strong>2-layer, 1.6 mm FR-4, 2 oz copper</strong>.
+      </div>
+      <div class="rule">
+        <span class="rtag rose">2 · MANDATORY PARTS</span><br>
+        <strong>Never skip <code>D19 (MBR20200CT)</code> or <code>C27/C28 (100nF film)</code></strong> — simulation proved without <code>D19</code>, braking spikes hit <strong>621 V</strong>; without film caps, switching spikes exceed <strong>300 V</strong>!
+      </div>
+      <div class="rule">
+        <span class="rtag amber">3 · FPGA CODE LIMITS</span><br>
+        Use a <strong>soft-start ramp</strong> (skipping it hits <strong>70 A</strong> and blows <code>F1</code>!), cap motor PWM at <strong>&le; 95% duty</strong>, and pulse <strong><code>BRAKE</code> &le; 20% continuous</strong> (or &lt; 2s bursts).
+      </div>
+      <div class="rule">
+        <span class="rtag cyan">4 · BOARD MAX LIMITS &amp; CAPS</span><br>
+        Max bus: <strong>100–120 V</strong> (hard ceiling <strong>150 V</strong> due to 200 V <code>D19</code>). Max current: <strong>6–8 A cont. / 10 A peak</strong> (<code>F1</code> + 2 oz copper). Pick <code>C25/C26</code> 470&mu;F/250V caps rated <strong>&ge; 2.5 A RMS</strong> (105&deg;C), and use <strong>Sil-Pads + M3 nylon standoffs</strong> on <code>H3</code>/<code>H4</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- TB1 -->
+  <section class="tb-card" id="tb1">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 1 · LOGIC &amp; SAFETY</div>
+        <h3>3.3V FPGA Interface, 3.0V <code>~EN</code> Divider &amp; Safety Lockouts</h3>
+        <p class="tb-one-liner">Verdict: Your 3.3V FPGA pin stays strictly below 3.3V with zero leakage, and even a bad software bug forces all 4 motor MOSFETs OFF.</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">IDLE / BOOT ~EN</div><div class="kval">3.000 V</div><div class="ksub">Safe &lt; 3.3V FPGA max</div></div>
+      <div class="kpi"><div class="klbl">FPGA BACK-FEED</div><div class="kval">0.001 &mu;A</div><div class="ksub">Virtually 0 (limit &lt;1 &mu;A)</div></div>
+      <div class="kpi"><div class="klbl">BOOT &amp; BUG FAULT</div><div class="kval">0.000 V</div><div class="ksub">All 4 motor gates OFF</div></div>
+      <div class="kpi"><div class="klbl">BRAKE WHILE OFF</div><div class="kval">Q5 = 15 V</div><div class="ksub">Works independently!</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb1_logic_interlock.png" alt="TB1 Logic Interlock Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>Your <code>74HCT245</code> chips run at <strong>5 V</strong>, while your FPGA runs at <strong>3.3 V</strong>. We proved our new <code>R7 (10k) / R28 (15k)</code> divider holds the unplugged <code>~EN</code> wire at exactly <strong>3.00 V</strong> so it can never hurt the FPGA.</li>
+          <li>We ran through all <strong>6 real-world scenarios</strong> back-to-back, including intentionally injecting a dangerous software bug (setting <code>PWM_A</code> and <code>PWM_B</code> HIGH at the exact same time).</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>0–100 &mu;s (Boot / Unplugged):</strong> <span class="swatch" style="background:#fbbf24"></span><code>~EN</code> sits cleanly at <strong>3.00 V</strong> (under the red 3.3V line). All 5 gates stay flat at <strong>0 V (OFF)</strong>.</li>
+          <li><strong>100–400 &mu;s (Normal Driving):</strong> <strong>FWD</strong> turns on <span class="swatch" style="background:#38bdf8"></span><code>Q1</code> + <span class="swatch" style="background:#fbbf24"></span><code>Q4</code>; <strong>FREEWHEEL</strong> turns on <code>Q3 + Q4</code>; <strong>REV</strong> turns on <span class="swatch" style="background:#a78bfa"></span><code>Q2</code> + <span class="swatch" style="background:#34d399"></span><code>Q3</code>.</li>
+          <li><strong>400–500 &mu;s (Bug Test A=B=1):</strong> Both blue &amp; purple inputs go HIGH together &rarr; middle &amp; bottom graphs drop flat to <strong>0 V</strong>! Hardware protects itself!</li>
+          <li><strong>500–600 &mu;s (Disabled + Brake):</strong> Even though <code>~EN</code> is HIGH (motor disabled), <span class="swatch" style="background:#fb7185"></span><code>Q5 BRAKE</code> still snaps cleanly to <strong>15 V</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TB2 -->
+  <section class="tb-card" id="tb2">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 2 · ANTI-EXPLOSION TIMING</div>
+        <h3>Hardware Dead-Time &amp; Shoot-Through at 100V / 10A</h3>
+        <p class="tb-one-liner">Verdict: Bottom MOSFET Q3 turns completely OFF nearly half a microsecond before top MOSFET Q1 turns ON — zero shoot-through!</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">RISING DEAD-TIME</div><div class="kval">487 ns</div><div class="ksub">Target &ge; 250 ns</div></div>
+      <div class="kpi"><div class="klbl">FALLING DEAD-TIME</div><div class="kval">1,071 ns</div><div class="ksub">Target &ge; 250 ns</div></div>
+      <div class="kpi"><div class="klbl">GATE OVERLAP</div><div class="kval">0 samples</div><div class="ksub">Never both &gt; 3.5V</div></div>
+      <div class="kpi"><div class="klbl">HARD-SWITCH LOAD</div><div class="kval">100 V / 10 A</div><div class="ksub">Full peak stress</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb2_deadtime_shootthrough.png" alt="TB2 Dead-Time Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>In an H-bridge, if top MOSFET <code>Q1</code> turns ON while bottom MOSFET <code>Q3</code> is still partially ON, <strong>100 V shorts directly to ground</strong> and instantly destroys both MOSFETs ("shoot-through").</li>
+          <li>This test zooms into a 3-microsecond slice right across the switching edge at full <strong>100 V / 10 A</strong> to prove our hardware <code>1k &Vert; 1N4148 + 680pF</code> dead-time circuit leaves a wide safety gap.</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (Gate voltages):</strong> <span class="swatch" style="background:#fbbf24"></span><code>Q3</code> drops below the red <code>3.5 V</code> turn-on line at <code>60.1 &mu;s</code>. Then there is a wide <strong>487 ns empty gap</strong> before <span class="swatch" style="background:#38bdf8"></span><code>Q1</code> rises past <code>3.5 V</code> at <code>60.6 &mu;s</code>.</li>
+          <li><strong>Middle graph (Motor pin M+):</strong> <span class="swatch" style="background:#34d399"></span><code>M+</code> flips crisply from <code>0 V</code> to <code>100 V</code> right when <code>Q1</code> takes over.</li>
+          <li><strong>Bottom graph (Currents):</strong> That super-brief pink needle (~20 ns) is normal CoolMOS body-diode capacitance recovery when <code>M+</code> jumps 100 V — NOT gate shoot-through — and it immediately settles cleanly to <strong>10 A</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TB3 -->
+  <section class="tb-card" id="tb3">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 3 · PCB LAYOUT PROOF</div>
+        <h3>Gate-Drive Ringing (Rev 2 vs Old Layout), Miller Clamp &amp; <code>SS24</code></h3>
+        <p class="tb-one-liner">Verdict: Shortening your gate traces from 207 mm &rarr; 70 mm cut ringing in half, and 1ED3122's Miller clamp holds false turn-on down to 1.05 V.</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">REV 2 V_GS SWING</div><div class="kval">-2.04 to +14.98 V</div><div class="ksub">Limit [-20 V, +20 V]</div></div>
+      <div class="kpi"><div class="klbl">OLD 207mm LAYOUT</div><div class="kval">-4.13 V dip</div><div class="ksub warn">2&times; worse ringing!</div></div>
+      <div class="kpi"><div class="klbl">MILLER BUMP</div><div class="kval">1.05 V</div><div class="ksub">Way below 3.5V V_th</div></div>
+      <div class="kpi"><div class="klbl">SS24 / 15&Omega; STRESS</div><div class="kval">2.82 A / 29 mW</div><div class="ksub">Rated 50 A / 250 mW</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb3_gate_ringing_clamp.png" alt="TB3 Gate Ringing Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>A MOSFET gate breaks permanently above <strong>&plusmn;20 V</strong>. Long copper tracks act like tiny springs (inductors) that make fast signals bounce up and down.</li>
+          <li>Remember when our audit caught a <code>207 mm</code> gate trace on <code>Q5</code> and shortened all 5 gates to <code>~70 mm</code> (<code>55 nH</code>)? This test directly compares our fixed Rev 2 PCB against that old layout!</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph:</strong> Look around <code>6.1 &mu;s</code> (turn-off). <span class="swatch" style="background:#38bdf8"></span><strong>Rev 2 (55 nH)</strong> dips softly to <code>-2.04 V</code> and stops, while the <span class="swatch" style="background:#fb7185"></span><strong>Old 207 mm layout (180 nH)</strong> bounces down past <code>-4 V</code> and rings!</li>
+          <li><strong>Middle graph:</strong> We slammed <code>100 V</code> in <code>30 ns</code> onto an OFF MOSFET to test false turn-on. Your <code>1ED3122</code> Active Miller Clamp kept the <span class="swatch" style="background:#fbbf24"></span>bump down to <strong>1.05 V</strong> — nowhere near the red <code>3.5 V</code> danger line!</li>
+          <li><strong>Bottom graph:</strong> Your upgraded <span class="swatch" style="background:#a78bfa"></span><code>SS24</code> Schottky takes a clean <strong>2.82 A</strong> turn-off pulse (17&times; below its 50 A surge rating), and your <code>15 &Omega;</code> 1206 resistor only heats up by <strong>29 mW</strong> (12% of its 250 mW limit).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TB4 -->
+  <section class="tb-card" id="tb4">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 4 · HIGH-SIDE POWER</div>
+        <h3>Bootstrap Startup, 95% High-Duty Test &amp; UVLO Margin</h3>
+        <p class="tb-one-liner">Verdict: High-side driver supply charges in 61 &mu;s and stays almost 6 V above shutoff even at 95% PWM duty cycle.</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">COLD START (&gt;10V)</div><div class="kval">60.8 &mu;s</div><div class="ksub">Instant (limit &lt;200 &mu;s)</div></div>
+      <div class="kpi"><div class="klbl">UF4007 SURGE</div><div class="kval">2.89 A</div><div class="ksub">Rated 30 A surge</div></div>
+      <div class="kpi"><div class="klbl">V_BOOT @ 95% DUTY</div><div class="kval">13.96 V</div><div class="ksub">+5.96 V above 8V UVLO</div></div>
+      <div class="kpi"><div class="klbl">RIPPLE @ 95% DUTY</div><div class="kval">288 mV</div><div class="ksub">Rock-solid (&lt;600 mV)</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb4_bootstrap_uvlo.png" alt="TB4 Bootstrap UVLO Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>Top MOSFETs <code>Q1</code> &amp; <code>Q2</code> ride up to 100 V, so their drivers run off floating <strong>10 &mu;F bootstrap capacitors</strong> (<code>C20</code>/<code>C21</code>) that recharge whenever the bottom MOSFET turns ON.</li>
+          <li>If that voltage drops below <code>1ED3122</code>'s <strong>8.0 V UVLO</strong> shutoff line, the top MOSFET cuts out mid-spin. We tested dead-cold startup and extreme <code>95–96%</code> duty at 20 kHz.</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (0–250 &mu;s):</strong> Starting from <code>0 V</code>, <span class="swatch" style="background:#34d399"></span><code>V_BOOT</code> shoots smoothly past the yellow <code>10 V</code> turn-on line in just <strong>60.8 &mu;s</strong>.</li>
+          <li><strong>Top graph (250–1250 &mu;s):</strong> Even when switching hard at <code>50%</code>, <code>95%</code>, and <span class="swatch" style="background:#38bdf8"></span><code>96%</code> duty cycle, both lines stay way above the red <code>8.0 V</code> shutoff line!</li>
+          <li><strong>Bottom graph:</strong> Peak charging pulse through <code>R13 (4.7 &Omega;)</code> + <code>UF4007</code> is only <strong>2.89 A</strong> at startup, then tiny 0.8 A top-up ticks every PWM cycle.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout-warn">
+      <strong>FPGA Code Rule:</strong> Bootstrap circuits need brief OFF-time to recharge. Always cap your FPGA <code>PWM_A</code> / <code>PWM_B</code> max duty cycle at <strong>&le; 95%</strong> (never 100% static DC ON!).
+    </div>
+  </section>
+
+  <!-- TB5 -->
+  <section class="tb-card" id="tb5">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 5 · FULL POWER STAGE</div>
+        <h3>Full 500W Bidirectional H-Bridge Spindle Drive &amp; Heat Budget</h3>
+        <p class="tb-one-liner">Verdict: Smooth Forward &rarr; Freewheel &rarr; Reverse current, rock-solid 100V bus (1.95 Vpp ripple), and super-cool MOSFETs (~1.8 W total loss!).</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">FWD / REV CURRENT</div><div class="kval">+6.34 A / -5.55 A</div><div class="ksub">Clean bidirectional drive</div></div>
+      <div class="kpi"><div class="klbl">100V BUS RIPPLE</div><div class="kval">1.95 Vpp</div><div class="ksub">Super quiet (&lt; 5 Vpp)</div></div>
+      <div class="kpi"><div class="klbl">PEAK DRAIN V_DS</div><div class="kval">163.0 V</div><div class="ksub">27% of 600V MOSFET!</div></div>
+      <div class="kpi"><div class="klbl">ALL 4 FET HEAT</div><div class="kval">1.8 W (3.4 W @10A)</div><div class="ksub">Very cool on heatsink</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb5_hbridge_spindle_drive.png" alt="TB5 H-Bridge Spindle Drive Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>Full 4-MOSFET dress rehearsal driving a <strong>500 W 100 V spindle</strong> through Forward, Freewheel, and Reverse — checking DC-link bus stability, voltage spikes, and how hot the MOSFETs actually get.</li>
+          <li>Because your <code>IPW60R018CFD7</code> MOSFETs have an ultra-low <code>18 m&Omega;</code> resistance, conduction + switching heat at 6 A is only <strong>~1.8 W across the whole bridge</strong>!</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (Motor current):</strong> <span class="swatch" style="background:#34d399"></span>Runs smoothly at <strong>+6.34 A Forward</strong> &rarr; coasts gently down during <strong>FREEWHEEL</strong> &rarr; smoothly reverses to <strong>-5.55 A Reverse</strong>.</li>
+          <li><strong>Middle graph (100V bus):</strong> The <span class="swatch" style="background:#38bdf8"></span>bulk cap bus stays nearly flat (<strong>1.95 Vpp</strong> ripple). The thin <span class="swatch" style="background:#a78bfa"></span>needles at the drains peak at <strong>163 V</strong> for ~15 ns — well below your <code>200 V</code> diode, <code>250 V</code> caps, and <code>600 V</code> MOSFETs!</li>
+          <li><strong>Bottom graph (Outputs):</strong> <span class="swatch" style="background:#38bdf8"></span><code>M+</code> pulses during Forward while <code>M-</code> stays at 0 V; then <span class="swatch" style="background:#fbbf24"></span><code>M-</code> pulses during Reverse while <code>M+</code> stays at 0 V.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TB6 -->
+  <section class="tb-card" id="tb6">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 6 · REGENERATIVE BRAKING</div>
+        <h3>Active Brake Chopper (<code>Q5</code> + <code>RX24 20&Omega;</code> + <code>D19 MBR20200CT</code>)</h3>
+        <p class="tb-one-liner">Verdict: D19 completely eliminates a deadly 621 V inductive flyback spike down to a flat 109.3 V — and sets the exact safe FPGA brake duty cycle!</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">Q5 V_DS WITH D19</div><div class="kval">109.3 V</div><div class="ksub">Dead flat! (D19 rated 200V)</div></div>
+      <div class="kpi"><div class="klbl">WITHOUT D19 (REF)</div><div class="kval" style="color:#fb7185">621.4 V!</div><div class="ksub warn">Proves D19 is mandatory</div></div>
+      <div class="kpi"><div class="klbl">BRAKE CURRENT</div><div class="kval">5.43 A</div><div class="ksub">D19 rated 20 A</div></div>
+      <div class="kpi"><div class="klbl">RX24 POWER @ 20%</div><div class="kval">115 W (500W @100%)</div><div class="ksub warn">FPGA: PWM &le; 20% cont.</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb6_active_braking.png" alt="TB6 Active Braking Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>Your external <code>RX24 20 &Omega;</code> aluminum resistor is wirewound (coiled wire), so it stores magnetic energy like a small coil (<code>~10 &mu;H</code>).</li>
+          <li>When <code>Q5</code> switches OFF <code>5.4 A</code>, that energy has to go somewhere — we simulated your board <strong>WITH <code>D19</code></strong> side-by-side against <strong>WITHOUT <code>D19</code></strong> so you can see the difference!</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (The dramatic proof!):</strong> Look at those huge <span class="swatch" style="background:#fb7185"></span><strong>621 V red spikes</strong> — that's what happens WITHOUT <code>D19</code>. Now look at the <span class="swatch" style="background:#34d399"></span><strong>green line (your actual Rev 2 PCB WITH <code>D19</code>)</strong>: completely flat at <strong>109.3 V</strong>!</li>
+          <li><strong>Bottom graph (Currents):</strong> Every time <code>Q5</code> turns ON for 40 &mu;s, <span class="swatch" style="background:#a78bfa"></span><code>5.43 A</code> flows through your <code>20 &Omega;</code> braking resistor. The instant <code>Q5</code> turns OFF, <span class="swatch" style="background:#fbbf24"></span><code>D19</code> smoothly catches the current and recycles it safely into the bus.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout-warn">
+      <strong>Important Thermal Rule for Your FPGA Brake Code:</strong> At 100 V across 20 &Omega;, holding <code>BRAKE</code> 100% ON continuously generates <code>100&sup2; / 20 = 500 W</code> (5&times; the <code>RX24</code>'s 100 W continuous rating!). Pulse <code>BRAKE</code> at <strong>&le; 20% PWM duty</strong> for continuous bus clamping, or use higher duty only in short <strong>&lt; 1–2 second</strong> deceleration bursts.
+    </div>
+  </section>
+
+  <!-- TB7 -->
+  <section class="tb-card" id="tb7">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 7 · WORST-CASE ELECTROMECHANICAL MOTOR</div>
+        <h3>Worst-Case Spinning Spindle (<code>110V</code> Bus, <code>R_a=1.2&Omega;</code>, Soft-Start vs Stall, Cut &amp; Regen)</h3>
+        <p class="tb-one-liner">Verdict: Survives an elevated 110 V bus, spins cleanly to 12,298 RPM, clamps regenerative energy at 114.2 V via Q5+RX24+D19, and keeps D19 at 113 V / 200 V!</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">SOFT-START vs STALL</div><div class="kval">14.5 A vs 70 A!</div><div class="ksub">Proves FPGA soft-start is vital</div></div>
+      <div class="kpi"><div class="klbl">SPINDLE PEAK SPEED</div><div class="kval">12,298 RPM</div><div class="ksub">Real coupled rotor spin &amp; brake</div></div>
+      <div class="kpi"><div class="klbl">C25/C26 CAP RIPPLE</div><div class="kval">1.82 Arms / cap</div><div class="ksub">Buy &ge; 2.5 Arms 105&deg;C caps</div></div>
+      <div class="kpi"><div class="klbl">REGEN CLAMP &amp; D19</div><div class="kval">114.2 V / D19 113 V</div><div class="ksub">600V FET=271V · 200V D19=113V</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb7_worstcase_motor.png" alt="TB7 Worst-Case Electromechanical Spindle Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>We pushed the board harder than normal: an elevated <strong>110 V</strong> supply (+10%), a nasty low-resistance winding (<code>1.2 &Omega;</code>), real spinning rotor inertia (<code>0 &rarr; 12,298 RPM</code>), heavy cutting torque, and sudden regenerative braking!</li>
+          <li>We also ran a side-by-side <strong>Hard Stall</strong> (jumping straight to 80% PWM from 0 RPM with no soft-start) to show what happens if your FPGA forgets to ramp up gently.</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (Full Spin Cycle):</strong> <span class="swatch" style="background:#38bdf8"></span>Speed climbs smoothly to <strong>12,298 RPM</strong> during Soft-Start &rarr; holds heavy cutting load &rarr; at <code>2.7 ms</code> <strong>REGEN BRAKE</strong> reverses <span class="swatch" style="background:#34d399"></span>motor current into generator mode, and at <code>3.9 ms</code> <span class="swatch" style="background:#fb7185"></span><code>Q5 + RX24</code> automatically pulses <code>5.6 A</code> to slow the spindle cleanly!</li>
+          <li><strong>Middle graph (Why Soft-Start Matters):</strong> Without soft-start, <span class="swatch" style="background:#fb7185"></span>stall current skyrockets to <strong>70 A</strong> and blows your <code>10 A</code> fuse immediately (though your 64 A/230 A-pulsed MOSFETs survive). With <span class="swatch" style="background:#34d399"></span>soft-start, startup stays controlled!</li>
+          <li><strong>Bottom graph (110 V Bus &amp; D19 Margin):</strong> Even when the 12,298 RPM rotor dumps all its kinetic energy back into the board, <code>Q5 + RX24 + D19</code> caps the bus at <strong>114.2 V</strong> — keeping <code>D19</code> safely at <strong>113 V / 200 V</strong> and <code>Q1–Q5</code> at <strong>271 V / 600 V</strong>!</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout-warn">
+      <strong>Shopping Tip from TB7:</strong> During worst-case cutting overload, each <code>470 &mu;F / 250 V</code> bulk capacitor (<code>C25</code> &amp; <code>C26</code>) carries <strong>1.82 A RMS</strong> of ripple current. Buy genuine <strong>105&deg;C low-ESR electrolytics rated &ge; 2.2–2.5 A RMS</strong> (e.g., Nichicon, Rubycon, Panasonic) so they stay cool for years!
+    </div>
+  </section>
+
+  <!-- PCB VISUAL & ORDER SPEC -->
+  <section class="card" id="pcb">
+    <h2>Your Verified Rev 2 PCB (Ready to Upload to JLCPCB)</h2>
+    <p class="lead">Files on <code>main</code> (<code>a2a771f</code>) were left 100% untouched by this simulation. Order <code>fab/HV_HBridge_Spindle_Driver_JLCPCB_Gerbers.zip</code> as <strong>2-layer, 100 &times; 100 mm, 1.6 mm FR-4, 2 oz copper</strong>.</p>
+    <div class="pcb-grid">
+      <div class="pcb-box" onclick="zoomImg(this)">
+        <img src="../../fab/PCB_Top.png" alt="Rev 2 PCB Top Render">
+        <div class="cap">Top Layer (F.Cu) — Logic top, 8.85 mm isolation middle, HV &amp; heatsink edge bottom (Click to zoom)</div>
+      </div>
+      <div class="pcb-box" onclick="zoomImg(this)">
+        <img src="../../fab/PCB_Bottom.png" alt="Rev 2 PCB Bottom Render">
+        <div class="cap">Bottom Layer (B.Cu) — Matched ~70 mm straight gate drops, solid GNDPWR pour, 3-via HV clusters (Click to zoom)</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Generated directly from KiCad 10 <code>ngspice-46</code> runs on branch <code>simulation</code> · Re-run anytime with <code>&amp; "C:\Users\VoltRare\AppData\Local\Programs\KiCad\10.0\bin\python.exe" simulation\run_sim.py</code>
+  </footer>
+</div>
+
+<!-- Click-to-zoom Lightbox -->
+<div class="modal" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="Zoomed Waveform">
+</div>
+
+<script>
+function zoomImg(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+});
+</script>
+</body>
+</html>
