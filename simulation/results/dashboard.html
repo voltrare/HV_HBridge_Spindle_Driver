@@ -207,9 +207,9 @@
   <!-- HERO VERDICT -->
   <section class="hero">
     <div>
-      <span class="verdict-pill">&#10004; GO FOR JLCPCB FABRICATION · 6 / 6 PASSED</span>
+      <span class="verdict-pill">&#10004; GO FOR JLCPCB FABRICATION · 7 / 7 PASSED</span>
       <h1>Rev 2 SPICE Verification Dashboard</h1>
-      <p>Every part of your <strong>100V / 500W H-Bridge CNC Spindle Driver</strong> was simulated in KiCad 10's <strong>ngspice-46</strong> using real datasheet models and your routed PCB trace inductances. <strong>No component changes are needed before ordering your boards.</strong></p>
+      <p>Every part of your <strong>100V / 500W H-Bridge CNC Spindle Driver</strong> — including a worst-case <strong>110V / 12,300 RPM coupled spinning motor</strong> — was simulated in KiCad 10's <strong>ngspice-46</strong> using real datasheet models and your routed PCB trace inductances. <strong>No component changes are needed before ordering your boards.</strong></p>
     </div>
     <div class="hero-stats">
       <div class="hstat"><div class="hlbl">ERC / DRC Errors</div><div class="hval">0 / 0</div></div>
@@ -228,6 +228,7 @@
     <a href="#tb4"><span class="dot"></span>TB4: Bootstrap</a>
     <a href="#tb5"><span class="dot"></span>TB5: 500W Motor</a>
     <a href="#tb6"><span class="dot"></span>TB6: Active Brake</a>
+    <a href="#tb7"><span class="dot"></span>TB7: Worst-Case Motor</a>
     <a href="#pcb">PCB &amp; Order Specs</a>
   </nav>
 
@@ -246,11 +247,11 @@
       </div>
       <div class="rule">
         <span class="rtag amber">3 · FPGA CODE LIMITS</span><br>
-        Cap motor PWM at <strong>&le; 95% duty</strong> (at 20 kHz, never 100% stuck ON) so high-side bootstrap refreshes. Pulse <strong><code>BRAKE</code> &le; 20% continuous</strong> (or &lt; 2s bursts) so <code>RX24 20&Omega;</code> stays within 100 W!
+        Use a <strong>soft-start ramp</strong> (skipping it hits <strong>70 A</strong> and blows <code>F1</code>!), cap motor PWM at <strong>&le; 95% duty</strong>, and pulse <strong><code>BRAKE</code> &le; 20% continuous</strong> (or &lt; 2s bursts).
       </div>
       <div class="rule">
-        <span class="rtag cyan">4 · HEATSINK &amp; SCREWS</span><br>
-        Use <strong>5&times; TO-247 Sil-Pads + M3 insulating washers</strong> on the shared heatsink (tabs sit at different voltages!), and use <strong>M3 nylon standoffs</strong> on bottom holes <code>H3</code>/<code>H4</code>.
+        <span class="rtag cyan">4 · BOARD MAX LIMITS &amp; CAPS</span><br>
+        Max bus: <strong>100–120 V</strong> (hard ceiling <strong>150 V</strong> due to 200 V <code>D19</code>). Max current: <strong>6–8 A cont. / 10 A peak</strong> (<code>F1</code> + 2 oz copper). Pick <code>C25/C26</code> 470&mu;F/250V caps rated <strong>&ge; 2.5 A RMS</strong> (105&deg;C), and use <strong>Sil-Pads + M3 nylon standoffs</strong> on <code>H3</code>/<code>H4</code>.
       </div>
     </div>
   </section>
@@ -492,6 +493,48 @@
     </div>
     <div class="callout-warn">
       <strong>Important Thermal Rule for Your FPGA Brake Code:</strong> At 100 V across 20 &Omega;, holding <code>BRAKE</code> 100% ON continuously generates <code>100&sup2; / 20 = 500 W</code> (5&times; the <code>RX24</code>'s 100 W continuous rating!). Pulse <code>BRAKE</code> at <strong>&le; 20% PWM duty</strong> for continuous bus clamping, or use higher duty only in short <strong>&lt; 1–2 second</strong> deceleration bursts.
+    </div>
+  </section>
+
+  <!-- TB7 -->
+  <section class="tb-card" id="tb7">
+    <div class="tb-head">
+      <div>
+        <div class="tb-id">TESTBENCH 7 · WORST-CASE ELECTROMECHANICAL MOTOR</div>
+        <h3>Worst-Case Spinning Spindle (<code>110V</code> Bus, <code>R_a=1.2&Omega;</code>, Soft-Start vs Stall, Cut &amp; Regen)</h3>
+        <p class="tb-one-liner">Verdict: Survives an elevated 110 V bus, spins cleanly to 12,298 RPM, clamps regenerative energy at 114.2 V via Q5+RX24+D19, and keeps D19 at 113 V / 200 V!</p>
+      </div>
+      <div class="pass-badge">&#10004; PASS</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="klbl">SOFT-START vs STALL</div><div class="kval">14.5 A vs 70 A!</div><div class="ksub">Proves FPGA soft-start is vital</div></div>
+      <div class="kpi"><div class="klbl">SPINDLE PEAK SPEED</div><div class="kval">12,298 RPM</div><div class="ksub">Real coupled rotor spin &amp; brake</div></div>
+      <div class="kpi"><div class="klbl">C25/C26 CAP RIPPLE</div><div class="kval">1.82 Arms / cap</div><div class="ksub">Buy &ge; 2.5 Arms 105&deg;C caps</div></div>
+      <div class="kpi"><div class="klbl">REGEN CLAMP &amp; D19</div><div class="kval">114.2 V / D19 113 V</div><div class="ksub">600V FET=271V · 200V D19=113V</div></div>
+    </div>
+    <div class="plot-wrap" onclick="zoomImg(this)">
+      <img src="tb7_worstcase_motor.png" alt="TB7 Worst-Case Electromechanical Spindle Waveform">
+      <span class="zoom-hint">Click to zoom</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>Why We Tested This</h4>
+        <ul>
+          <li>We pushed the board harder than normal: an elevated <strong>110 V</strong> supply (+10%), a nasty low-resistance winding (<code>1.2 &Omega;</code>), real spinning rotor inertia (<code>0 &rarr; 12,298 RPM</code>), heavy cutting torque, and sudden regenerative braking!</li>
+          <li>We also ran a side-by-side <strong>Hard Stall</strong> (jumping straight to 80% PWM from 0 RPM with no soft-start) to show what happens if your FPGA forgets to ramp up gently.</li>
+        </ul>
+      </div>
+      <div class="guide-box">
+        <h4>How to Read This Graph</h4>
+        <ul>
+          <li><strong>Top graph (Full Spin Cycle):</strong> <span class="swatch" style="background:#38bdf8"></span>Speed climbs smoothly to <strong>12,298 RPM</strong> during Soft-Start &rarr; holds heavy cutting load &rarr; at <code>2.7 ms</code> <strong>REGEN BRAKE</strong> reverses <span class="swatch" style="background:#34d399"></span>motor current into generator mode, and at <code>3.9 ms</code> <span class="swatch" style="background:#fb7185"></span><code>Q5 + RX24</code> automatically pulses <code>5.6 A</code> to slow the spindle cleanly!</li>
+          <li><strong>Middle graph (Why Soft-Start Matters):</strong> Without soft-start, <span class="swatch" style="background:#fb7185"></span>stall current skyrockets to <strong>70 A</strong> and blows your <code>10 A</code> fuse immediately (though your 64 A/230 A-pulsed MOSFETs survive). With <span class="swatch" style="background:#34d399"></span>soft-start, startup stays controlled!</li>
+          <li><strong>Bottom graph (110 V Bus &amp; D19 Margin):</strong> Even when the 12,298 RPM rotor dumps all its kinetic energy back into the board, <code>Q5 + RX24 + D19</code> caps the bus at <strong>114.2 V</strong> — keeping <code>D19</code> safely at <strong>113 V / 200 V</strong> and <code>Q1–Q5</code> at <strong>271 V / 600 V</strong>!</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout-warn">
+      <strong>Shopping Tip from TB7:</strong> During worst-case cutting overload, each <code>470 &mu;F / 250 V</code> bulk capacitor (<code>C25</code> &amp; <code>C26</code>) carries <strong>1.82 A RMS</strong> of ripple current. Buy genuine <strong>105&deg;C low-ESR electrolytics rated &ge; 2.2–2.5 A RMS</strong> (e.g., Nichicon, Rubycon, Panasonic) so they stay cool for years!
     </div>
   </section>
 

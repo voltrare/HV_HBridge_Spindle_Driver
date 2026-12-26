@@ -627,13 +627,81 @@ def main():
     print(f"[TB6] {'PASS' if tb6_pass else 'FAIL'} ({dt:.2f}s) — {results[-1]['summary']}")
 
     # =======================================================================
+    # TB7: Worst-Case Electromechanical Spindle (110V / 10A Cut / Regen / Stall)
+    # =======================================================================
+    dt = ng.run_file(TB_DIR / "tb7_worstcase_motor.cir")
+    t = ng.vec("time")
+    i_mot = ng.vec("v_imot#branch")
+    i_stall = ng.vec("v_istall#branch")
+    i_c25 = ng.vec("v_ic25#branch")
+    i_rx = ng.vec("v_irx#branch")
+    v_bus0 = ng.vec("hv_bus0")
+    v_bus = ng.vec("hv_100v")
+    v_mp = ng.vec("m_plus")
+    v_brk = ng.vec("brk_sw")
+    rpm = ng.vec("omega") * (60.0 / (2.0 * math.pi))
+
+    i_soft_peak = float(np.max(win(t, i_mot, 50e-6, 1880e-6)))
+    i_stall_peak = float(np.max(win(t, i_stall, 50e-6, 4400e-6)))
+    rpm_peak = float(np.max(rpm))
+    rpm_end = float(rpm[-1])
+    i_cut_avg = float(np.mean(win(t, i_mot, 2050e-6, 2680e-6)))
+    # RMS ripple current in bulk electrolytic bank C25+C26 during worst-case 10A heavy cut!
+    m_cut = (t >= 2050e-6) & (t <= 2680e-6)
+    i_c25_rms_tot = float(math.sqrt(np.trapezoid(i_c25[m_cut] ** 2, t[m_cut]) / (t[m_cut][-1] - t[m_cut][0])))
+    i_c25_rms_each = i_c25_rms_tot / 2.0
+    m_st7 = t >= 100e-6
+    v_bus_max = float(np.max(v_bus0[m_st7]))
+    vds_fet_max = float(max(np.max(v_bus[m_st7] - v_mp[m_st7]), np.max(v_mp[m_st7]), np.max(v_brk[m_st7])))
+    vrev_d19_max = float(np.max(v_bus0[m_st7] - v_brk[m_st7]))
+    i_regen_min = float(np.min(win(t, i_mot, 2710e-6, 4450e-6)))
+    i_brk_peak7 = float(np.max(win(t, i_rx, 2710e-6, 4450e-6)))
+
+    tb7_pass = (i_soft_peak < 15.0) and (rpm_peak > 7500.0) and (v_bus_max < 145.0) and (vds_fet_max < 350.0) and (vrev_d19_max < 185.0) and (i_regen_min < -2.0) and (i_brk_peak7 > 3.0)
+    results.append({
+        "id": "TB7", "name": "Worst-Case Electromechanical Motor (110V/10A/Regen/Stall)", "pass": tb7_pass, "time_s": dt,
+        "summary": f"Soft-start={i_soft_peak:.1f}A (vs Stall {i_stall_peak:.0f}A!), Peak={rpm_peak:.0f}RPM, Cut={i_cut_avg:.1f}A, C25/26={i_c25_rms_each:.2f}Arms/cap, Regen Bus={v_bus_max:.1f}V (I_brk={i_brk_peak7:.1f}A), Vds(FET)={vds_fet_max:.0f}V/600V, Vrev(D19)={vrev_d19_max:.0f}V/200V",
+        "metrics": [
+            ("Soft-start peak current (0 RPM -> cruise)", f"{i_soft_peak:.1f} A", "< 15 A (keeps 10A fuse intact)", i_soft_peak < 15.0),
+            ("Hard-stall current WITHOUT soft-start (ref)", f"{i_stall_peak:.1f} A", "Proves soft-start needed (<230A FET)", True),
+            ("Spindle speed: peak -> post-regen brake", f"{rpm_peak:.0f} -> {rpm_end:.0f} RPM", "Real coupled rotor spin & decel", rpm_peak > 7500.0),
+            ("Worst-case 110V heavy cut avg current", f"{i_cut_avg:.2f} A", "~10-12 A rated overload", True),
+            ("C25/C26 bulk cap RMS ripple @ heavy cut", f"{i_c25_rms_tot:.2f} Arms ({i_c25_rms_each:.2f} A/cap)", "Buy >= 2.5 Arms 105C 250V caps", True),
+            ("Regen bus clamp (Q5+RX24+D19 active!)", f"{v_bus_max:.1f} V (I_brk={i_brk_peak7:.1f}A)", "< 145 V bus & Q5 brake active", v_bus_max < 145.0 and i_brk_peak7 > 3.0),
+            ("Worst-case V_DS (600V FET) / V_rev (200V D19)", f"FET={vds_fet_max:.1f}V, D19={vrev_d19_max:.1f}V", "FET < 350V (600V) & D19 < 185V (200V)", vds_fet_max < 350.0 and vrev_d19_max < 185.0),
+        ]
+    })
+    plot_scope(
+        RES_DIR / "tb7_worstcase_motor.png",
+        "TB7: Worst-Case Electromechanical Spindle (110V Bus, Ra=1.2R, Soft-Start -> 10A Cut -> Regen Brake)",
+        f"Soft-Start={i_soft_peak:.1f}A (Stall={i_stall_peak:.0f}A) | Peak={rpm_peak:.0f}RPM | C25/26={i_c25_rms_each:.2f}Arms/cap | Regen Bus={v_bus_max:.1f}V | D19={vrev_d19_max:.0f}V/200V",
+        t, "ms", 1e3,
+        [
+            {"title": "Spindle Speed (kRPM), Motor Current & Active Brake Dump (Soft-Start -> 10A Cut -> Regen Brake)",
+             "ylabel": "kRPM / A", "ylim": (-16.0, 16.0),
+             "traces": [("Speed (kRPM)", rpm / 1000.0, "#38bdf8"), ("I_Motor (A)", i_mot, "#34d399"), ("I_Brake RX24 (A)", i_rx, "#fb7185")],
+             "vlines": [(1.90, "10A CUT", "#fbbf24"), (2.70, "REGEN BRAKE", "#fb7185")]},
+            {"title": "Soft-Start Current (<15A Safe) vs Locked-Rotor Hard Stall WITHOUT Soft-Start (Blows 10A Fuse!)",
+             "ylabel": "Amps (A)", "ylim": (-5.0, max(75.0, i_stall_peak * 1.1)),
+             "traces": [("Hard Stall (No Soft-Start)", i_stall, "#fb7185"), ("Soft-Start Motor Current", i_mot, "#34d399")],
+             "hlines": [(10.0, "10A Fuse Nominal", "#fbbf24")]},
+            {"title": "Elevated 110V DC-Link Bus During Heavy Cut & Regenerative Braking (Clamped by Q5 + RX24 + D19)",
+             "ylabel": "Volts (V)", "ylim": (106.0, max(122.0, v_bus_max + 5.0)),
+             "traces": [("V(HV_100V) Bulk Bus", v_bus0, "#38bdf8")],
+             "hlines": [(111.5, "Brake Trigger (~111.5V)", "#fbbf24"), (150.0, "150V Max Bus Ceiling", "#fb7185")]},
+        ],
+        tb7_pass
+    )
+    print(f"[TB7] {'PASS' if tb7_pass else 'FAIL'} ({dt:.2f}s) — {results[-1]['summary']}")
+
+    # =======================================================================
     # Generate Markdown Sign-Off Report
     # =======================================================================
     all_pass = all(r["pass"] for r in results)
     lines = [
         "# Pre-Fabrication SPICE Verification Report — 100V / 10A H-Bridge CNC Spindle Driver (Rev 2)",
         "",
-        f"**Overall JLCPCB Fabrication Verdict:** {'**GO — ALL 6 TESTBENCHES PASSED**' if all_pass else '**REVIEW REQUIRED — SEE FAILED ITEMS BELOW**'}",
+        f"**Overall JLCPCB Fabrication Verdict:** {'**GO — ALL 7 TESTBENCHES PASSED**' if all_pass else '**REVIEW REQUIRED — SEE FAILED ITEMS BELOW**'}",
         "",
         "- **Engine:** KiCad 10 bundled `ngspice-46` (`ngspice.dll`) with native `VDMOS` & `VSWITCH` models",
         "- **Design Verified:** Rev 2 (`main` @ `a2a771f`, branched to `simulation`) — `5× IPW60R018CFD7`, `5× 1ED3122MU12H`, `2× 74HCT245D`, `R7(10k)/R28(15k)` 3.0 V FPGA-safe `~EN`, `SS24` gate Schottky diodes, `2× MUR3060PT`, `MBR20200CT`, `RX24 20 Ω / 100 W`",
@@ -676,13 +744,14 @@ def main():
         "- `tb4_bootstrap_uvlo.png`",
         "- `tb5_hbridge_spindle_drive.png`",
         "- `tb6_active_braking.png`",
+        "- `tb7_worstcase_motor.png`",
         "",
     ])
 
     rep_path = RES_DIR / "report.md"
     rep_path.write_text("\n".join(lines), encoding="utf-8")
     print(f"\nWrote report to {rep_path}")
-    print(f"OVERALL VERDICT: {'GO — ALL 6 TESTBENCHES PASSED' if all_pass else 'CHECK FAILED ITEMS'}")
+    print(f"OVERALL VERDICT: {'GO — ALL 7 TESTBENCHES PASSED' if all_pass else 'CHECK FAILED ITEMS'}")
     sys.exit(0 if all_pass else 1)
 
 

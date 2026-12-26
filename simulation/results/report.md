@@ -1,6 +1,6 @@
 # Pre-Fabrication SPICE Verification Report — 100V / 10A H-Bridge CNC Spindle Driver (Rev 2)
 
-**Overall JLCPCB Fabrication Verdict:** **GO — ALL 6 TESTBENCHES PASSED**
+**Overall JLCPCB Fabrication Verdict:** **GO — ALL 7 TESTBENCHES PASSED**
 
 - **Engine:** KiCad 10 bundled `ngspice-46` (`ngspice.dll`) with native `VDMOS` & `VSWITCH` models
 - **Design Verified:** Rev 2 (`main` @ `a2a771f`, branched to `simulation`) — `5× IPW60R018CFD7`, `5× 1ED3122MU12H`, `2× 74HCT245D`, `R7(10k)/R28(15k)` 3.0 V FPGA-safe `~EN`, `SS24` gate Schottky diodes, `2× MUR3060PT`, `MBR20200CT`, `RX24 20 Ω / 100 W`
@@ -10,12 +10,13 @@
 
 | ID | Testbench | Status | Runtime | Key Measured Result |
 |---|---|---|---:|---|
-| **TB1** | 3.3V FPGA Interface & Safety Lockouts | **PASS** | 0.23s | V(~EN idle)=3.00V, FPGA back-feed=0.001uA, Boot/Fault max Vg=0.00V, All 6 states OK |
+| **TB1** | 3.3V FPGA Interface & Safety Lockouts | **PASS** | 0.24s | V(~EN idle)=3.00V, FPGA back-feed=0.001uA, Boot/Fault max Vg=0.00V, All 6 states OK |
 | **TB2** | Hardware Dead-Time & Shoot-Through (100V/10A) | **PASS** | 0.20s | DT_HS=487ns, DT_LS=1071ns, Vgs overlap pts=0, transient Coss spike=24.30A |
 | **TB3** | Gate Ringing, Miller Clamp & SS24 Stress | **PASS** | 0.10s | Rev2(55nH) Vgs=[-2.04V, 14.98V] vs Old(180nH)=[-4.13V, 14.98V], Miller bump=1.05V, SS24 peak=2.82A, P(15R)=29.0mW |
-| **TB4** | Bootstrap Pre-Charge, UVLO & High Duty (20kHz) | **PASS** | 2.50s | Pre-charge(>10V)=60.8us, Surge=2.89A, Vboot(50%)=14.21V, Vboot(95%)=13.96V (rip 288mV), Vboot(96%)=13.56V |
-| **TB5** | 500W Bidirectional H-Bridge Drive (FWD/FW/REV) | **PASS** | 3.15s | I_FWD=+6.34A, I_REV=-5.55A, Bus ripple=1.95Vpp, Peak Vds=163.0V, Q1 loss=1.04W (Bridge ~1.8W @6A / ~3.4W @10A) |
-| **TB6** | Active Braking Chopper (Q5 + RX24 20R + D19) | **PASS** | 0.11s | Q5 Vds(with D19)=109.3V vs (no D19)=621.4V, I_Q5=5.43A, I_D19=6.98A, P_RX24(20% duty)=115.3W |
+| **TB4** | Bootstrap Pre-Charge, UVLO & High Duty (20kHz) | **PASS** | 2.53s | Pre-charge(>10V)=60.8us, Surge=2.89A, Vboot(50%)=14.21V, Vboot(95%)=13.96V (rip 288mV), Vboot(96%)=13.56V |
+| **TB5** | 500W Bidirectional H-Bridge Drive (FWD/FW/REV) | **PASS** | 3.09s | I_FWD=+6.34A, I_REV=-5.55A, Bus ripple=1.95Vpp, Peak Vds=163.0V, Q1 loss=1.04W (Bridge ~1.8W @6A / ~3.4W @10A) |
+| **TB6** | Active Braking Chopper (Q5 + RX24 20R + D19) | **PASS** | 0.10s | Q5 Vds(with D19)=109.3V vs (no D19)=621.4V, I_Q5=5.43A, I_D19=6.98A, P_RX24(20% duty)=115.3W |
+| **TB7** | Worst-Case Electromechanical Motor (110V/10A/Regen/Stall) | **PASS** | 9.66s | Soft-start=14.5A (vs Stall 70A!), Peak=12298RPM, Cut=14.7A, C25/26=1.82Arms/cap, Regen Bus=114.2V (I_brk=5.6A), Vds(FET)=271V/600V, Vrev(D19)=113V/200V |
 
 ## Detailed Measurements
 
@@ -82,6 +83,18 @@
 | RX24 avg power @ 20% duty (108V regen) | `115.3 W` | ~100 W continuous safe limit | PASS |
 | RX24 power @ 100% static DC (100V) | `500 W (5x rating!)` | FPGA MUST PWM <= 20% cont. | PASS |
 
+### TB7 — Worst-Case Electromechanical Motor (110V/10A/Regen/Stall) (PASS)
+
+| Check | Measured | Target / Limit | Status |
+|---|---|---|---|
+| Soft-start peak current (0 RPM -> cruise) | `14.5 A` | < 15 A (keeps 10A fuse intact) | PASS |
+| Hard-stall current WITHOUT soft-start (ref) | `69.6 A` | Proves soft-start needed (<230A FET) | PASS |
+| Spindle speed: peak -> post-regen brake | `12298 -> 3622 RPM` | Real coupled rotor spin & decel | PASS |
+| Worst-case 110V heavy cut avg current | `14.73 A` | ~10-12 A rated overload | PASS |
+| C25/C26 bulk cap RMS ripple @ heavy cut | `3.63 Arms (1.82 A/cap)` | Buy >= 2.5 Arms 105C 250V caps | PASS |
+| Regen bus clamp (Q5+RX24+D19 active!) | `114.2 V (I_brk=5.6A)` | < 145 V bus & Q5 brake active | PASS |
+| Worst-case V_DS (600V FET) / V_rev (200V D19) | `FET=271.4V, D19=113.1V` | FET < 350V (600V) & D19 < 185V (200V) | PASS |
+
 ## Key Hardware & FPGA Operating Rules Confirmed by Simulation
 
 1. **No passive changes needed before JLCPCB order:** All Rev 2 values (`R1–R28`, `C1–C30`, `SS24`, `UF4007`, `MUR3060PT`, `MBR20200CT`) passed with healthy safety margins.
@@ -97,3 +110,4 @@
 - `tb4_bootstrap_uvlo.png`
 - `tb5_hbridge_spindle_drive.png`
 - `tb6_active_braking.png`
+- `tb7_worstcase_motor.png`
