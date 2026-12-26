@@ -1,0 +1,62 @@
+* ============================================================================
+* TB3: Gate-Drive Ringing, Active Miller Clamp & SS24 Turn-Off Stress
+* Compares our Rev 2 routed PCB L_gate = 55nH (70mm) against:
+*   - Tight 30nH reference
+*   - Pre-audit 180nH (old 207mm detoured gate trace!)
+* Also verifies off-state Q3 Miller bump under 100V rising dv/dt!
+* ============================================================================
+.include ../models/components.lib
+
+V5V   vcc5  0 5.0
+V15V  v15   0 15.0
+V100  hv100 0 100.0
+
+* --- Case A: Rev 2 Routed PCB (L_gate = 55nH, 15R || SS24, Active Miller Clamp) ---
+V_IN_A in_a 0 PULSE(0 5 1u 5n 5n 5u 20u)
+XU_A vcc5 in_a 0 0 0 g_a_drv out_a v15 1ED3122MU12H
+R_GA out_a   g_a_drv 15
+V_SS_A g_a_drv ss_a_k 0
+D_SA ss_a_k  out_a   D_SS24
+R_GSA g_a_drv 0      10k
+L_GA g_a_drv g_a_pin 55n
+R_DGA g_a_drv g_a_pin 300
+XQA  g_a_pin d_a s_a IPW60R018CFD7
+L_SA s_a 0 10n
+R_LA hv100 d_a 10
+
+* --- Case B: Tight 30nH Reference ---
+XU_B vcc5 in_a 0 0 0 g_b_drv out_b v15 1ED3122MU12H
+R_GB out_b   g_b_drv 15
+D_SB g_b_drv out_b   D_SS24
+R_GSB g_b_drv 0      10k
+L_GB g_b_drv g_b_pin 30n
+R_DGB g_b_drv g_b_pin 300
+XQB  g_b_pin d_b s_b IPW60R018CFD7
+L_SB s_b 0 8n
+R_LB hv100 d_b 10
+
+* --- Case C: Pre-Audit Detoured Trace (L_gate = 180nH, 207mm!) ---
+XU_C vcc5 in_a 0 0 0 g_c_drv out_c v15 1ED3122MU12H
+R_GC out_c   g_c_drv 15
+D_SC g_c_drv out_c   D_SS24
+R_GSC g_c_drv 0      10k
+L_GC g_c_drv g_c_pin 180n
+R_DGC g_c_drv g_c_pin 300
+XQC  g_c_pin d_c s_c IPW60R018CFD7
+L_SC s_c 0 15n
+R_LC hv100 d_c 10
+
+* --- Case D: Off-State Q3 Miller Clamp Immunity under 100V/30ns Rising dv/dt ---
+XU_M vcc5 0 0 0 0 g_m_drv out_m v15 1ED3122MU12H
+R_GM out_m   g_m_drv 15
+D_SM g_m_drv out_m   D_SS24
+R_GSM g_m_drv 0      10k
+L_GM g_m_drv g_m_pin 55n
+R_DGM g_m_drv g_m_pin 300
+XQM  g_m_pin d_m 0 IPW60R018CFD7
+V_DVDT d_m0 0 PULSE(0 100 2u 30n 30n 4u 20u)
+R_DVDT d_m0 d_m 2.0
+
+.options reltol=2e-3 abstol=1e-9 vntol=1e-4 trtol=7 itl4=100 cshunt=1e-13 method=gear
+.tran 2n 9u 0 4n uic
+.end

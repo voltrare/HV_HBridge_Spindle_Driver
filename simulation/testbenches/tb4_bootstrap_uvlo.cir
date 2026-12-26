@@ -1,0 +1,100 @@
+* ============================================================================
+* TB4: High-Side Bootstrap Pre-Charge, UVLO Margin & Max Duty Cycle (20 kHz)
+* Tests exact Rev 2 bootstrap network:
+*   +15V -> R13 (4.7R) -> D10 (UF4007) -> C15 (100nF) || C20 (10uF) -> U1
+*   U1 (1ED3122MU12H): UVLO2 ON=10.0V / OFF=8.0V, IQ2=2mA + real IPW60R018CFD7 load
+*   Channel A: Cold start from 0V (0..250us), then 50% duty (250..650us), then 95% duty (650..1250us)
+*   Channel B: Parallel extreme 98% duty steady-state check (from 14.2V)
+* ============================================================================
+.include ../models/components.lib
+
+V5V   vcc5  0 5.0
+V15V  v15   0 15.0
+V100  hv100 0 100.0
+
+* --- Channel A: Cold start (0V) -> 50% duty -> 95% duty @ 20 kHz (50us period) ---
+* Current sense in bootstrap diode path
+V_BSENSE v15 v15_r13 0
+R13 v15_r13 boot_r1 4.7
+D10 boot_r1 boot_a  D_UF4007
+C15 boot_a  m_plus  100n ic=0
+C20 boot_a  m_plus  10u  ic=0
+
+* PWM_A: LOW 0..250us (pre-charge!), then 50% (250..650us), then 95% (650..1250us)
+V_PWMA pwm_a 0 PWL(
++ 0 0 250u 0
++ 250.1u 5 275u 5 275.1u 0 300u 0
++ 300.1u 5 325u 5 325.1u 0 350u 0
++ 350.1u 5 375u 5 375.1u 0 400u 0
++ 400.1u 5 425u 5 425.1u 0 450u 0
++ 450.1u 5 475u 5 475.1u 0 500u 0
++ 500.1u 5 525u 5 525.1u 0 550u 0
++ 550.1u 5 575u 5 575.1u 0 600u 0
++ 600.1u 5 625u 5 625.1u 0 650u 0
++ 650.1u 5 697.5u 5 697.6u 0 700u 0
++ 700.1u 5 747.5u 5 747.6u 0 750u 0
++ 750.1u 5 797.5u 5 797.6u 0 800u 0
++ 800.1u 5 847.5u 5 847.6u 0 850u 0
++ 850.1u 5 897.5u 5 897.6u 0 900u 0
++ 900.1u 5 947.5u 5 947.6u 0 950u 0
++ 950.1u 5 997.5u 5 997.6u 0 1000u 0
++ 1000.1u 5 1047.5u 5 1047.6u 0 1050u 0
++ 1050.1u 5 1097.5u 5 1097.6u 0 1100u 0
++ 1100.1u 5 1147.5u 5 1147.6u 0 1150u 0
++ 1150.1u 5 1197.5u 5 1197.6u 0 1200u 0
++ 1200.1u 5 1247.5u 5 1247.6u 0 1250u 0)
+
+* Hardware Dead-Time R9/R10 + D6/D7 + C6/C7
+R9  pwm_a in_q1_p 1k
+D6  in_q1_p pwm_a D_1N4148
+C6  in_q1_p 0 680p
+
+R10 pwm_a in_q3_n 1k
+D7  pwm_a in_q3_n D_1N4148
+C7  in_q3_n 0 680p
+
+XU1 vcc5 in_q1_p 0       0 m_plus g_q1 out_q1 boot_a 1ED3122MU12H
+XU3 vcc5 vcc5    in_q3_n 0 0      g_q3 out_q3 v15    1ED3122MU12H
+
+R15 out_q1 g_q1 15
+D12 g_q1 out_q1 D_SS24
+R20 g_q1 m_plus 10k
+
+R17 out_q3 g_q3 15
+D14 g_q3 out_q3 D_SS24
+R22 g_q3 0 10k
+
+XQ1 g_q1 hv100  m_plus IPW60R018CFD7
+XQ3 g_q3 m_plus 0      IPW60R018CFD7
+R_LD m_plus 0 100
+
+* --- Channel B: Extreme 98% Duty Cycle @ 20 kHz (49us ON / 1us OFF) ---
+R14 v15 boot_r2 4.7
+D11 boot_r2 boot_98 D_UF4007
+C16 boot_98 m_98 100n ic=14.2
+C21 boot_98 m_98 10u  ic=14.2
+
+* 49us ON, 1us OFF (note: with ~1us LS dead-time, test 48us ON / 2us OFF = 96% effective!)
+V_P98 p98 0 PULSE(0 5 10u 10n 10n 48u 50u)
+R9B  p98 in_98_p 1k
+D6B  in_98_p p98 D_1N4148
+C6B  in_98_p 0 680p
+R10B p98 in_98_n 1k
+D7B  p98 in_98_n D_1N4148
+C7B  in_98_n 0 680p
+
+XU1B vcc5 in_98_p 0       0 m_98 g_98h out_98h boot_98 1ED3122MU12H
+XU3B vcc5 vcc5    in_98_n 0 0    g_98l out_98l v15     1ED3122MU12H
+R15B out_98h g_98h 15
+D12B g_98h out_98h D_SS24
+R20B g_98h m_98 10k
+R17B out_98l g_98l 15
+D14B g_98l out_98l D_SS24
+R22B g_98l 0 10k
+XQ1B g_98h hv100 m_98 IPW60R018CFD7
+XQ3B g_98l m_98  0    IPW60R018CFD7
+R_L98 m_98 0 100
+
+.options reltol=2e-3 abstol=1e-9 vntol=1e-4 trtol=7 itl4=100 cshunt=1e-13 method=gear
+.tran 50n 1250u 0 150n uic
+.end

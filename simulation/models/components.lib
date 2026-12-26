@@ -1,0 +1,158 @@
+* ============================================================================
+* Datasheet-Calibrated SPICE Models — 100V/10A H-Bridge CNC Spindle Driver (Rev 2)
+* Engine: KiCad 10 bundled ngspice-46 (native VDMOS + VSWITCH)
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* 1. Infineon IPW60R018CFD7XKSA1 (600V 18mOhm 251nC CoolMOS CFD7, TO-247-3)
+*    Pin order matches TO-247-3: 1=G, 2=D, 3=S
+*    Datasheet: Rds(on)=15m typ / 18m max, Vgs(th)=3.5V, Rg=2.1R, Ciss=9.9nF,
+*               Coss=196pF @ 400V, Qg=251nC @ 10V, fast CFD7 body diode (trr~100ns)
+* ----------------------------------------------------------------------------
+.SUBCKT IPW60R018CFD7 G D S
+* Package lead inductances (TO-247-3 typical ~4nH gate, ~3nH drain, ~5nH source)
+LG  G  Gi 4n
+RLG G  Gi 50
+LD  D  Di 3n
+RLD D  Di 20
+LS  S  Si 5n
+RLS S  Si 20
+M1  Di Gi Si M_IPW60R018CFD7
+* Drain-Source high-voltage avalanche clamp (~620V)
+D_AV Si Di D_AV620
+* Note: SPICE Tt is carrier lifetime tau (trr ~ 2.8*Tt -> Tt=35n matches CFD7 trr~100ns!)
+.MODEL M_IPW60R018CFD7 VDMOS(
++ Rg=2.1 Vto=3.5 Rd=7.5m Rs=6.5m Kp=95 Lambda=0.005
++ Cgdmax=3.0n Cgdmin=25p A=0.5 Cgs=8.9n
++ Cjo=1.8n M=0.5 Vj=0.8 Is=10n N=1.15 Rb=5m Tt=35n ksubthres=0.1)
+.MODEL D_AV620 D(Is=1p Rs=0.2 Bv=620 Ibv=1m)
+.ENDS IPW60R018CFD7
+
+* ----------------------------------------------------------------------------
+* 2. Infineon 1ED3122MU12HXUMA1 (5.7kVrms Isolated Gate Driver, PG-DSO-8)
+*    Exact 8-pin order: VCC1 INP INN GND1 VEE2 CLAMP OUT VCC2
+*    Datasheet (v2.1 Tables 5-11):
+*      VIN,H=2.5V, VIN,L=1.1V (0.8V hyst), RIN_PD=75k, RIN_PU=75k
+*      tPDON=tPDOFF=90ns, tRISE/tFALL~15-30ns
+*      RDSON,H=0.55R (10A), RDSON,L=0.45R (9A)
+*      Active Miller Clamp: VCLAMP=2.0V, RDSON,CLP=0.55R, tCLPDLY~40ns
+*      UVLO2: VUVLOH2=10.0V (ON), VUVLOL2=8.0V (OFF); IQ2=2mA, IQ1=1.1mA
+* ----------------------------------------------------------------------------
+.SUBCKT 1ED3122MU12H VCC1 INP INN GND1 VEE2 CLAMP OUT VCC2
+* Primary quiescent & weak input bias (Table 6 & 7)
+R_IQ1  VCC1 GND1 5k
+R_INPD INP  GND1 75k
+R_INPU VCC1 INN  75k
+
+* Input Schmitt triggers (rising 2.5V, falling 1.1V -> VT=1.8, VH=0.7)
+R_IP1  p_one GND1 1k
+V_P1   p_one GND1 1.0
+S_INP  p_one n_inp INP GND1 SW_IN_SCHMITT
+R_IP2  n_inp GND1 10k
+C_IP2  n_inp GND1 2p
+
+S_INN  p_one n_inn INN GND1 SW_IN_SCHMITT
+R_IN2  n_inn GND1 10k
+C_IN2  n_inn GND1 2p
+
+* Input UVLO1 (ON=3.1V, OFF=2.5V -> VT=2.8, VH=0.3)
+S_UV1  p_one n_uv1 VCC1 GND1 SW_UVLO1
+R_UV1  n_uv1 GND1 10k
+C_UV1  n_uv1 GND1 2p
+
+* Primary logic: OUT_CMD = INP AND (NOT INN) AND UVLO1
+B_CMD  n_cmd GND1 V = V(n_inp,GND1) * (1 - V(n_inn,GND1)) * V(n_uv1,GND1)
+
+* Propagation delay tPD = 90 ns (0.693 * 1k * 130p = 90.1 ns)
+R_DLY  n_cmd n_dly 1k
+C_DLY  n_dly GND1  130p
+
+* Galvanic isolation barrier (5.7kVrms, 0.5pF coupling, 10G numerical ref)
+R_ISO  GND1 VEE2 10G
+C_ISO  GND1 VEE2 0.5p
+
+* Secondary quiescent current IQ2 = 2.0 mA (Table 6 — real bootstrap load!)
+B_IQ2  VCC2 VEE2 I = 2.0m * 0.5 * (1 + tanh((V(VCC2,VEE2) - 2.0) / 0.5))
+
+* Secondary UVLO2 (1ED3122: ON=10.0V, OFF=8.0V -> VT=9.0, VH=1.0)
+V_S1   s_one VEE2 1.0
+S_UV2  s_one n_uv2 VCC2 VEE2 SW_UVLO2
+R_UV2  n_uv2 VEE2 10k
+C_UV2  n_uv2 VEE2 5p
+
+* Secondary smoothed gate command (referenced strictly to VEE2!)
+B_DRV  n_drv0 VEE2 V = 0.5 * (1 + tanh((V(n_dly,GND1) - 0.5) / 0.08)) * V(n_uv2,VEE2)
+R_SLW  n_drv0 n_drv 1k
+C_SLW  n_drv  VEE2  6p
+B_DRVN n_drvn VEE2 V = 1 - V(n_drv,VEE2)
+
+* Output pull-up (0.55R, ~10A) & pull-down (0.45R, ~9A)
+S_OH   VCC2 OUT n_drv  VEE2 SW_OUTH
+S_OL   OUT  VEE2 n_drvn VEE2 SW_OUTL
+
+* Latched Active Miller Clamp on CLAMP pin (C-infinity smooth OR: 1-(1-a)*(1-b), zero solver kinks!)
+B_CLPE n_clp0 VEE2 V = (1 - V(n_drv,VEE2)) * V(n_uv2,VEE2) * (1 - (1 - 0.5*(1 + tanh((2.0 - V(CLAMP,VEE2))/0.2))) * (1 - 0.5*(1 + tanh((V(n_clp,VEE2) - 0.45)/0.08))))
+R_CLPD n_clp0 n_clp 1k
+C_CLPD n_clp  VEE2  35p
+S_CLP  CLAMP  VEE2 n_clp VEE2 SW_CLAMP
+
+* Output ESD/short-circuit clamp diodes
+D_OH   OUT   VCC2 D_DRV_ESD
+D_OL   VEE2  OUT  D_DRV_ESD
+D_CH   CLAMP VCC2 D_DRV_ESD
+D_CL   VEE2  CLAMP D_DRV_ESD
+
+.MODEL SW_IN_SCHMITT SW(VT=1.8 VH=0.7 RON=10 ROFF=10MEG)
+.MODEL SW_UVLO1      SW(VT=2.8 VH=0.3 RON=10 ROFF=10MEG)
+.MODEL SW_UVLO2      SW(VT=9.0 VH=1.0 RON=10 ROFF=10MEG)
+.MODEL SW_OUTH       SW(VT=0.55 VH=-0.15 RON=0.55 ROFF=10MEG)
+.MODEL SW_OUTL       SW(VT=0.55 VH=-0.15 RON=0.45 ROFF=10MEG)
+.MODEL SW_CLAMP      SW(VT=0.50 VH=-0.15 RON=0.55 ROFF=10MEG)
+.MODEL D_DRV_ESD     D(Is=1n N=1.2 Rs=0.3)
+.ENDS 1ED3122MU12H
+
+* ----------------------------------------------------------------------------
+* 3. Nexperia 74HCT245D,653 — Single Channel Tristate Buffer (A -> B, DIR=+5V)
+*    Pins: A B OE_N VCC GND
+*    Datasheet: VIH=2.0V, VIL=0.8V, tpd~12ns, Rout~25R, Hi-Z when OE_N=HIGH
+* ----------------------------------------------------------------------------
+.SUBCKT 74HCT245_CH A B OE_N VCC GND
+* Input leakage + ESD clamp diodes (for accurate FPGA over-voltage checks)
+R_IN   A    GND 100MEG
+D_EH   A    VCC D_HCT_ESD
+D_EL   GND  A   D_HCT_ESD
+
+* TTL-compatible input comparator (VT=1.4V, smooth transition over 0.8V..2.0V)
+B_LOG  n_log GND V = V(VCC,GND) * 0.5 * (1 + tanh((V(A,GND) - 1.4) / 0.15))
+R_TPD  n_log n_del 1k
+C_TPD  n_del GND   16p
+
+* Tristate output enable switch (~OE active LOW: ON < 1.1V, Hi-Z > 1.7V)
+S_OE   n_del B_int OE_N GND SW_HCT_OE
+R_OUT  B_int B 25
+R_HIZ  B     GND 100MEG
+
+.MODEL SW_HCT_OE SW(VT=1.4 VH=-0.3 RON=100MEG ROFF=1)
+.MODEL D_HCT_ESD D(Is=1n N=1.1 Rs=2)
+.ENDS 74HCT245_CH
+
+* ----------------------------------------------------------------------------
+* 4. Power & Signal Diodes (Verified Datasheet Models)
+* ----------------------------------------------------------------------------
+* 1N4148 — Fast signal diode (dead-time RC D6-D9)
+.MODEL D_1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=4n Bv=100 Ibv=100u)
+
+* SS24 — 40V 2A Schottky (50A surge, fast gate turn-off D12-D16)
+.MODEL D_SS24 D(Is=25u Rs=0.075 N=1.08 Cjo=180p M=0.42 Vj=0.45 Tt=0 Bv=45 Ibv=1m)
+
+* UF4007 — 1000V 1A Ultrafast (75ns trr, bootstrap D10-D11)
+.MODEL D_UF4007 D(Is=30n Rs=0.18 N=1.85 Cjo=17p M=0.38 Vj=0.75 Tt=75n Bv=1000 Ibv=10u)
+
+* MUR3060PT — 600V 15A/leg Ultrafast (60ns trr, bus clamping D17-D18)
+.MODEL D_MUR3060 D(Is=150n Rs=0.025 N=1.75 Cjo=120p M=0.42 Vj=0.8 Tt=60n Bv=600 Ibv=100u)
+
+* MBR20200CT — 200V 10A/leg Schottky (braking freewheel D19, both legs in parallel = 20A)
+.MODEL D_MBR20200 D(Is=8u Rs=0.028 N=1.25 Cjo=250p M=0.45 Vj=0.6 Tt=0 Bv=200 Ibv=1m)
+
+* 3.3V FPGA GPIO internal ESD clamp diode (for TB1 back-feed verification)
+.MODEL D_FPGA_ESD D(Is=1n N=1.1 Rs=1.5)
