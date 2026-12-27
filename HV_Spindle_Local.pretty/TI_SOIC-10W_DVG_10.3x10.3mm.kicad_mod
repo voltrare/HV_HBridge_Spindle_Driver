@@ -1,0 +1,259 @@
+(footprint "TI_SOIC-10W_DVG_10.3x10.3mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "TI DVG0010A 10-pin wide SOIC, HV / ISOLATION OPTION land pattern (8.1 mm clearance/creepage), TI drawing 4226847/C 10/2022, https://www.ti.com/lit/ds/symlink/tmcs1123.pdf")
+	(tags "TI DVG DVG0010A SOIC-10 TMCS1123 isolated current sensor")
+	(property "Reference" "REF**"
+		(at 0 -6.6 0)
+		(layer "F.SilkS")
+		(uuid "9cfa33d0-4fa0-534f-960a-21b9b21451c7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "TI_SOIC-10W_DVG_10.3x10.3mm"
+		(at 0 6.6 0)
+		(layer "F.Fab")
+		(uuid "61e9ed34-9c94-539d-9606-c5130d9cd8ca")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tmcs1123.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9bfacb80-22f3-5a83-b667-e6bca10156bb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4bc4a7cc-59f1-5444-b8fe-c4c196c5eb66")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -3.75 -5.26)
+		(end 3.75 -5.26)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4c05cf45-8967-56c6-a7a0-8a5babda82aa")
+	)
+	(fp_line
+		(start -3.75 5.26)
+		(end 3.75 5.26)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ba7fa749-f96a-5239-8e1c-c3a60d193b82")
+	)
+	(fp_poly
+		(pts
+			(xy -4.875 -5.0) (xy -5.215 -5.47) (xy -4.535 -5.47)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "e9a110d2-1a02-55a8-ad90-df441f35c85f")
+	)
+	(fp_line
+		(start -5.95 -5.65)
+		(end 5.95 -5.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "fc2cf047-1b82-5559-aa3a-9bf63b974bf1")
+	)
+	(fp_line
+		(start 5.95 -5.65)
+		(end 5.95 5.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "f645a458-a3de-5fa7-8fb8-4af214ecd349")
+	)
+	(fp_line
+		(start 5.95 5.65)
+		(end -5.95 5.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "9bec52bf-12bc-5123-a55a-d80be678e9e2")
+	)
+	(fp_line
+		(start -5.95 5.65)
+		(end -5.95 -5.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "08656661-ee76-5ae2-9b6e-35411da24fc7")
+	)
+	(fp_line
+		(start -2.75 -5.15)
+		(end 3.75 -5.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "56e4492a-941e-505e-bdab-d3d6dccac78c")
+	)
+	(fp_line
+		(start 3.75 -5.15)
+		(end 3.75 5.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "693c57ff-1b9a-5041-a498-236ed030a2b0")
+	)
+	(fp_line
+		(start 3.75 5.15)
+		(end -3.75 5.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "bea452f4-585a-54a0-a607-a3387ce23bfe")
+	)
+	(fp_line
+		(start -3.75 5.15)
+		(end -3.75 -4.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ba6548c1-f538-5706-97d7-2d7061ff80b4")
+	)
+	(fp_line
+		(start -3.75 -4.15)
+		(end -2.75 -5.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "fb1ed3f2-6dd6-5c34-9cc9-78276124f10b")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "fc0d7f4d-8c10-56ee-89b8-d79f4c3c25b9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -4.875 -2.54)
+		(size 1.65 4.41)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.030303)
+		(uuid "57f6376e-7f16-574d-be51-671ae6f81397")
+	)
+	(pad "2" smd roundrect
+		(at -4.875 2.54)
+		(size 1.65 4.41)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.030303)
+		(uuid "0ca41bf6-7073-5a92-b35f-8075fb2238de")
+	)
+	(pad "3" smd roundrect
+		(at 4.875 4.445)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "17e9901e-bd04-59aa-be72-515fd332a910")
+	)
+	(pad "4" smd roundrect
+		(at 4.875 3.175)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "45e03f78-03ba-5dd8-98c8-60f8e821f174")
+	)
+	(pad "5" smd roundrect
+		(at 4.875 1.905)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "b7e0a9db-7f66-5119-afd5-861377608397")
+	)
+	(pad "6" smd roundrect
+		(at 4.875 0.635)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "508ebd12-aa41-51a2-b6c3-7f7bb1ffa848")
+	)
+	(pad "7" smd roundrect
+		(at 4.875 -0.635)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "1e41966e-8edb-5b01-9590-2d674cdca164")
+	)
+	(pad "8" smd roundrect
+		(at 4.875 -1.905)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "0bbd7278-386c-5d36-8ac0-d909b00c0e3e")
+	)
+	(pad "9" smd roundrect
+		(at 4.875 -3.175)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "12d052fe-2b8b-5b62-bdec-7ce2cb2ca928")
+	)
+	(pad "10" smd roundrect
+		(at 4.875 -4.445)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.083333)
+		(uuid "9c2cecaa-3fa8-5be1-a86a-ada4ad038ce9")
+	)
+	(embedded_fonts no)
+)
