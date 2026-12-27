@@ -970,6 +970,12 @@ def build_rev4():
         s.sym(ref, val, "Device:C", cx, 245.11, rot=0, fp=fp, mpn=mpn, status="NEW", notes=note)
         s.connect_pwr(*s.pin(ref, "1"), "+15V", -1.27); s.connect_pwr(*s.pin(ref, "2"), "GNDPWR", 1.27)
 
+    # C46: 10uF on U8 VOC (TI TMCS1123 datasheet advice for noisy, fast-switching boards; logic GND side).
+    # Added last so existing #PWR numbers / UUIDs stay unchanged.
+    s.sym("C46", "10uF/25V", "Device:C", 360.68, 96.52, rot=0, fp=FP_C1210, mpn="CL32A106KAJNNNE", status="NEW", notes="U8 (TMCS1123) VOC filter - place right at U8 pin 9")
+    s.poly_wire([(342.90, 90.17), (360.68, 90.17), s.pin("C46", "1")])
+    s.connect_pwr(*s.pin("C46", "2"), "GND", 1.27)
+
     extra_bom = [
         {"Ref": "F1_CART", "Value": "10A 500VDC Ceramic Fuse", "MPN": "Littelfuse 0505010.MX500P", "Footprint": "6.3x32mm Cartridge", "Qty": 1, "DNP": "", "Status": "NEW", "Notes": "Fits F1 Littelfuse 102/122 clips (500VDC rated)"},
         {"Ref": "R_BRK_EXT", "Value": "20R 100W Aluminum Housed", "MPN": "RX24-100W-20RJ", "Footprint": "Off-board chassis mount", "Qty": 1, "DNP": "", "Status": "OWNED", "Notes": "Connects to J4; mount NC thermal switch to body"},

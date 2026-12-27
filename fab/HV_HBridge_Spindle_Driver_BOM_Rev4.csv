@@ -52,6 +52,7 @@ C42,470pF,C1206C471J5GAC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,Vb sense switchi
 C43,100pF,C1206C101J5GAC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,Va_ref filter (faster than C42 -> safe startup)
 C44,100nF,CL31B104KBCNNNC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,U13 (1EDN8511B) VDD decoupling
 C45,10uF/25V,CL32A106KAJNNNE,Capacitor_SMD:C_1210_3225Metric,1,,NEW,U13 (1EDN8511B) VDD bulk
+C46,10uF/25V,CL32A106KAJNNNE,Capacitor_SMD:C_1210_3225Metric,1,,NEW,U8 (TMCS1123) VOC filter - place right at U8 pin 9
 D1,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,,NEW,Logic +5V rail ESD/surge clamp
 D2,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,DNP,NEW,DNP per Rev 4 review
 D3,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,DNP,NEW,DNP per Rev 4 review
