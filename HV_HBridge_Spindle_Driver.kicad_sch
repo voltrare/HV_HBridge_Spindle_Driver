@@ -3390,7 +3390,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_TVS")
-		(at 48.26 33.02 90)
+		(at 48.26 33.02 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3447,7 +3447,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_TVS")
-		(at 63.50 33.02 90)
+		(at 63.50 33.02 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3493,7 +3493,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_TVS")
-		(at 78.74 33.02 90)
+		(at 78.74 33.02 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3539,7 +3539,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_TVS")
-		(at 93.98 33.02 90)
+		(at 93.98 33.02 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3585,7 +3585,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_TVS")
-		(at 109.22 33.02 90)
+		(at 109.22 33.02 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)

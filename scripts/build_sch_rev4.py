@@ -452,15 +452,16 @@ def build_rev4():
     for i, (ref, val, net, is_dnp, mpn, note) in enumerate(tvs_cfg):
         tx = 48.26 + i * 15.24
         ty = 33.02
-        s.sym(ref, val, "Device:D_TVS", tx, ty, rot=90, fp=FP_SMA, dnp=is_dnp,
+        # rot=270: pin 1 = D_SMA pad 1 = cathode band -> must go to the +5V/signal side, pin 2 -> GND
+        s.sym(ref, val, "Device:D_TVS", tx, ty, rot=270, fp=FP_SMA, dnp=is_dnp,
               ref_off=(5.8, -1.2), val_off=(6.8, 1.4), just="center",
               mpn=mpn, status="NEW", notes=note)
         p2x, p2y = s.pin(ref, "2"); p1x, p1y = s.pin(ref, "1")
         if net == "+5V":
-            s.connect_pwr(p2x, p2y, "+5V", -2.54)
+            s.connect_pwr(p1x, p1y, "+5V", -2.54)
         else:
-            s.wire(p2x, p2y, p2x, p2y - 2.54); s.label(net, p2x, p2y - 2.54)
-        s.connect_pwr(p1x, p1y, "GND", 2.54)
+            s.wire(p1x, p1y, p1x, p1y - 2.54); s.label(net, p1x, p1y - 2.54)
+        s.connect_pwr(p2x, p2y, "GND", 2.54)
 
     # Series damping R1-R3 (100R) + bias R5/R6 (10k) + R7(10k)/R28(15k) 3.0V divider
     for i, (ref, in_n, buf_n) in enumerate([("R1", "PWM_A_IN", "PWM_A_BUF"), ("R2", "PWM_B_IN", "PWM_B_BUF"), ("R3", "EN_N_IN", "EN_N_BUF")]):
