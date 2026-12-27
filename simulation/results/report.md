@@ -13,10 +13,10 @@
 | **TB1** | 3.3V FPGA Interface & Safety Lockouts | **PASS** | 0.24s | V(~EN idle)=3.00V, FPGA back-feed=0.001uA, Boot/Fault max Vg=0.00V, All 6 states OK |
 | **TB2** | Hardware Dead-Time & Shoot-Through (100V/10A) | **PASS** | 0.20s | DT_HS=487ns, DT_LS=1071ns, Vgs overlap pts=0, transient Coss spike=24.30A |
 | **TB3** | Gate Ringing, Miller Clamp & SS24 Stress | **PASS** | 0.10s | Rev2(55nH) Vgs=[-2.04V, 14.98V] vs Old(180nH)=[-4.13V, 14.98V], Miller bump=1.05V, SS24 peak=2.82A, P(15R)=29.0mW |
-| **TB4** | Bootstrap Pre-Charge, UVLO & High Duty (20kHz) | **PASS** | 2.53s | Pre-charge(>10V)=60.8us, Surge=2.89A, Vboot(50%)=14.21V, Vboot(95%)=13.96V (rip 288mV), Vboot(96%)=13.56V |
-| **TB5** | 500W Bidirectional H-Bridge Drive (FWD/FW/REV) | **PASS** | 3.09s | I_FWD=+6.34A, I_REV=-5.55A, Bus ripple=1.95Vpp, Peak Vds=163.0V, Q1 loss=1.04W (Bridge ~1.8W @6A / ~3.4W @10A) |
-| **TB6** | Active Braking Chopper (Q5 + RX24 20R + D19) | **PASS** | 0.10s | Q5 Vds(with D19)=109.3V vs (no D19)=621.4V, I_Q5=5.43A, I_D19=6.98A, P_RX24(20% duty)=115.3W |
-| **TB7** | Worst-Case Electromechanical Motor (110V/10A/Regen/Stall) | **PASS** | 9.66s | Soft-start=14.5A (vs Stall 70A!), Peak=12298RPM, Cut=14.7A, C25/26=1.82Arms/cap, Regen Bus=114.2V (I_brk=5.6A), Vds(FET)=271V/600V, Vrev(D19)=113V/200V |
+| **TB4** | Bootstrap Pre-Charge, UVLO & High Duty (20kHz) | **PASS** | 2.51s | Pre-charge(>10V)=60.8us, Surge=2.89A, Vboot(50%)=14.21V, Vboot(95%)=13.96V (rip 288mV), Vboot(96%)=13.56V |
+| **TB5** | 500W Bidirectional H-Bridge Drive (FWD/FW/REV) | **PASS** | 3.02s | I_FWD=+6.34A, I_REV=-5.55A, Bus ripple=1.95Vpp, Peak Vds=163.0V, Q1 loss=1.04W (Bridge ~1.8W @6A / ~3.4W @10A) |
+| **TB6** | Active Braking Chopper (Q5 + RX24 20R + D19) | **PASS** | 0.11s | Q5 Vds(with D19)=109.3V vs (no D19)=621.4V, I_Q5=5.43A, I_D19=6.98A, P_RX24(20% duty)=115.3W |
+| **TB7** | Worst-Case Electromechanical Motor (110V/10A/Regen/Stall) | **PASS** | 9.49s | Soft-start=14.5A (vs Stall 70A!), Peak=12298RPM, Cut=14.7A, C25/26=1.82Arms/cap, Regen Bus=114.2V (I_brk=5.6A), Vds(FET)=271V/600V, Vrev(D19)=113V/200V |
 
 ## Detailed Measurements
 

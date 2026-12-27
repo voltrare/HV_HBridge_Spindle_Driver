@@ -142,9 +142,9 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.15,
+        "min_clearance": 0.5,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.5,
+        "min_copper_edge_clearance": 2.0,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.5,
@@ -154,10 +154,10 @@
         "min_silk_clearance": 0.15,
         "min_text_height": 0.8,
         "min_text_thickness": 0.15,
-        "min_through_hole_diameter": 0.3,
-        "min_track_width": 0.15,
-        "min_via_annular_width": 0.15,
-        "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.7,
+        "min_track_width": 0.55,
+        "min_via_annular_width": 0.25,
+        "min_via_diameter": 1.4,
         "solder_mask_clearance": 0.05,
         "solder_mask_min_width": 0.08,
         "solder_mask_to_copper_clearance": 0.0,
@@ -212,10 +212,11 @@
       ],
       "track_widths": [
         0.0,
-        0.25,
-        0.5,
-        0.8,
-        1.5,
+        0.6,
+        0.75,
+        0.85,
+        1.0,
+        1.2,
         4.0
       ],
       "tuning_pattern_settings": {
@@ -246,19 +247,15 @@
       },
       "via_dimensions": [
         {
-          "diameter": 0.6,
-          "drill": 0.3
+          "diameter": 1.5,
+          "drill": 0.8
         },
         {
-          "diameter": 0.8,
-          "drill": 0.4
-        },
-        {
-          "diameter": 1.0,
-          "drill": 0.5
+          "diameter": 2.0,
+          "drill": 1.0
         }
       ],
-      "zones_allow_external_fillets": false
+      "zones_allow_external_fillets": true
     },
     "ipc2581": {
       "bom_rev": "",
@@ -510,7 +507,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.2,
+        "clearance": 0.5,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -521,15 +518,15 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
+        "track_width": 0.7,
         "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "via_diameter": 1.5,
+        "via_drill": 0.8,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.5,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -540,15 +537,15 @@
         "pcb_color": "rgb(240, 140, 0)",
         "priority": 2,
         "schematic_color": "rgb(240, 140, 0)",
-        "track_width": 0.6,
+        "track_width": 0.85,
         "tuning_profile": "",
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
+        "via_diameter": 1.5,
+        "via_drill": 0.8,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.5,
+        "clearance": 0.6,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -561,13 +558,13 @@
         "schematic_color": "rgb(220, 40, 40)",
         "track_width": 4.0,
         "tuning_profile": "",
-        "via_diameter": 1.0,
-        "via_drill": 0.5,
+        "via_diameter": 2.0,
+        "via_drill": 1.0,
         "wire_width": 10
       },
       {
         "bus_width": 12,
-        "clearance": 0.18,
+        "clearance": 0.5,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -578,10 +575,10 @@
         "pcb_color": "rgb(30, 130, 220)",
         "priority": 3,
         "schematic_color": "rgb(30, 130, 220)",
-        "track_width": 0.25,
+        "track_width": 1.0,
         "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "via_diameter": 1.5,
+        "via_drill": 0.8,
         "wire_width": 6
       }
     ],
