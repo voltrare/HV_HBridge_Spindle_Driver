@@ -18,6 +18,7 @@ import ctypes
 import math
 import os
 import pathlib
+import re
 import time
 import numpy as np
 
@@ -45,6 +46,7 @@ class NgSpice:
         self.lib = ctypes.CDLL(str(KICAD_BIN / "ngspice.dll"))
         self.logs = []
         self.errors = []
+        self.retries = []
         CB_CHAR = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
         CB_STAT = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
         CB_EXIT = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_bool, ctypes.c_bool, ctypes.c_int, ctypes.c_void_p)
@@ -69,6 +71,24 @@ class NgSpice:
         return self.lib.ngSpice_Command(s.encode("utf-8"))
 
     def run_cir(self, name: str, text: str, expected_dur_ms: float = None):
+        """Run a circuit; if the solver stalls ('Timestep too small') retry with another max time step.
+        Only the .tran max step changes - never the circuit or the pass/fail limits."""
+        m = re.search(r"(\.tran 50n \S+ 0 )([\d.]+)(n uic)", text)
+        last = None
+        for k in (1.0, 0.7, 0.5, 0.85, 0.35):
+            txt = text if (k == 1.0 or not m) else text.replace(m[0], f"{m[1]}{float(m[2]) * k:.1f}{m[3]}")
+            try:
+                dt = self._run_once(name, txt, expected_dur_ms)
+                if k != 1.0:
+                    self.retries.append(f"{name}: max step x{k}")
+                return dt
+            except RuntimeError as e:
+                last = e
+                if not m or not ("imestep too small" in str(e) or "truncated" in str(e)):
+                    raise
+        raise last
+
+    def _run_once(self, name: str, text: str, expected_dur_ms: float = None):
         cir = TB_DIR / f"{name}.cir"
         cir.write_text(text, encoding="utf-8")
         self.logs.clear()
@@ -173,6 +193,9 @@ C38   sn1_b    0     2.2n ic={Va-0.6:.2f}
 
     va_top_val = "100MEG" if va_open else "49.9k"
     r_jp1 = "1m" if jp1_closed else "100MEG"
+    # VOC start value for C46 (R31 loaded by the TMCS1123 120k VOC input)
+    r31_l = 1e3 * 120e3 / 121e3
+    voc_ic = 5.0 * r31_l / ((7320.0 if jp1_closed else 15570.0) + r31_l)
     r_j6  = "100MEG" if j6_open else "10m"
 
     short_blk = ""
@@ -239,6 +262,7 @@ R29   vcc5    voc_mid 7.32k
 R30   voc_mid voc_pin 8.25k
 R_JP1 voc_mid voc_pin {r_jp1}
 R31   voc_pin 0       1.00k
+C46   voc_pin 0       10u ic={voc_ic:.5f}
 R32   vcc5    oc_n    4.7k
 R33   oc_n    oc_n_flt {r_oc_flt}
 C32   oc_n_flt 0       {c_oc_flt}
@@ -430,10 +454,12 @@ def main():
         ("old_10r", 120.0, "Old list @120V bus (regen ceiling)", True),
         ("rev4",    120.0, "Rev 4 @120V bus (regen ceiling)", False),
     ]:
+        # 120 V case needs 6 ms so the bus really reaches the ~141 V clamp and Q5/D19 switch
+        dms = 4.0 if va_t < 110.0 else 6.0
         dt = eng.run_cir(f"rev4_snub_{mode}_{int(va_t)}", build_rev4_circuit(
             Va=va_t, Ra=1.2, La=1.8e-3, Ke=0.07, J=1e-4, w0=1340.0,
-            scenario="fwd_to_rev", f_khz=20, dur_ms=4.0, snubber_mode=mode
-        ), expected_dur_ms=4.0)
+            scenario="fwd_to_rev", f_khz=20, dur_ms=dms, snubber_mode=mode
+        ), expected_dur_ms=dms)
         t = eng.vec("time"); m = t >= 0.05e-3
         vb = eng.vec("vb_bus")[m]; hv = eng.vec("hv_bus")[m]
         vp = eng.vec("m_plus_brg")[m]; vm = eng.vec("m_minus")[m]
@@ -441,6 +467,7 @@ def main():
         vds_pk = max(np.max(hv-vp), np.max(vp), np.max(hv-vm), np.max(vm))
         vd19_pk = np.max(vb - brk)
         ok = (np.max(vb) < 200.0) and (vd19_pk < 200.0) and (np.max(hv) < 200.0) and (vds_pk < 500.0)
+        ok = ok and (vd19_pk > 0.9 * va_t)  # brake must really have fired, else D19 was not tested
         if is_baseline:
             status = "PASS" if ok else "FAIL (baseline)"
         else:
@@ -697,7 +724,57 @@ def main():
     st_j6 = check("J6 open + TL431 @13.5V", ok_j6, f"Ven={v_en_mean:.2f}V, maxVgs={max_vgs_all:.2f}V, Ibrk={ib_pk:.4f}A, Vtl={v_tl_mean:.3f}V, Itl={i_tl_ma:.2f}mA")
     log(f"| J6 NC Thermal OPEN + 15V rail @ 13.5V | V(~EN_BUF)={v_en_mean:.2f} V, max Vgs(Q1-Q5)={max_vgs_all:.2f} V, I_brk={ib_pk*1e3:.2f} mA; TL431 V={v_tl_mean:.3f} V, I_k={i_tl_ma:.2f} mA | **{st_j6}** |")
 
+    # ========================================================================
+    # 7. POWER-UP WITH C46, LOSS OF 5 V WHILE RUNNING, WORST-CASE DEAD TIME
+    # ========================================================================
+    log("\n## 7. Power-Up (C46), 5 V Loss & Dead-Time Tolerance")
+    log("*Limits: power-up `|I_mot| <= 11.5 A` and `<= 5 A` in the first 5 ms, `Q5 V_gs < 0.5 V`; 5 V loss: all `V_gs < 0.5 V` within 0.1 ms and `Vb < 160 V`; dead time: zero Q1/Q3 overlap, gaps `>= 200 ns`.*")
+    log("")
+    log("| Test | Key Measured Metrics | Verdict |")
+    log("| :--- | :--- | :---: |")
+
+    def sub1(pat, rep, txt, n=1):
+        out, k = re.subn(pat, rep, txt, flags=re.M)
+        if k != n:
+            raise RuntimeError(f"netlist edit '{pat}' matched {k}x, expected {n}")
+        return out
+
+    # 5 V rises in 2 ms, C46 starts empty, PWM + enable already active (worst case: FPGA does not wait)
+    cir = build_rev4_circuit(Va=100.0, w0=0.0, scenario="steady_fwd", duty_steady=0.60, dur_ms=30.0)
+    cir = sub1(r"^V5V .*$", "V5V  vcc5 0 PWL(0 0 2m 5)", cir)
+    cir = sub1(r"^(C46 .*ic=)\S+", r"\g<1>0", cir)
+    eng.run_cir("rev4_powerup_c46", cir, expected_dur_ms=30.0)
+    t = eng.vec("time"); im = np.abs(eng.vec("v_imot#branch")); gq5 = eng.vec("g_q5"); voc = eng.vec("voc_pin")
+    i5 = float(np.max(im[t <= 5e-3])); ipk = float(np.max(im)); g5 = float(np.max(gq5[t > 20e-6]))
+    st = check("Power-up with C46", ipk <= 11.5 and i5 <= 5.0 and g5 < 0.5, f"i5={i5:.2f}A, ipk={ipk:.2f}A, Vgs5={g5:.2f}V")
+    log(f"| 5 V power-up in 2 ms, C46 empty, PWM already on | I_mot pk={i5:.2f} A (0-5 ms), {ipk:.2f} A (0-30 ms), VOC(30 ms)={voc[-1]:.3f} V, Q5_Vgs={g5:.2f} V | **{st}** |")
+
+    cir = build_rev4_circuit(Va=100.0, w0=700.0, scenario="steady_fwd", duty_steady=0.60, dur_ms=3.0)
+    cir = sub1(r"^V5V .*$", "V5V  vcc5 0 PWL(0 5 1m 5 1.5m 0)", cir)
+    eng.run_cir("rev4_lose_5v", cir, expected_dur_ms=3.0)
+    t = eng.vec("time"); m = t >= 1.6e-3
+    vgs = [eng.vec("g_q1") - eng.vec("m_plus_brg"), eng.vec("g_q2") - eng.vec("m_minus"), eng.vec("g_q3"), eng.vec("g_q4"), eng.vec("g_q5")]
+    vmax = float(max(np.max(v[m]) for v in vgs)); vbm = float(np.max(eng.vec("vb_bus")[t > 1e-3])); ie = float(abs(eng.vec("v_imot#branch")[-1]))
+    st = check("5 V lost while running", vmax < 0.5 and vbm < 160.0, f"Vgs={vmax:.2f}V, Vb={vbm:.1f}V")
+    log(f"| 5 V lost while running | max Vgs(Q1-Q5) after loss={vmax:.2f} V, Vb_max={vbm:.1f} V, I_mot at 3 ms={ie:.2f} A | **{st}** |")
+
+    for tag, rv, cv, lbl in [("nom", "1k", "680p", "nominal"), ("min", "990", "646p", "worst case R -1%, C -5%")]:
+        cir = build_rev4_circuit(Va=100.0, w0=680.0, scenario="steady_fwd", duty_steady=0.60, dur_ms=1.0, t_step_ns=20)
+        cir = sub1(r"^(R(?:9|10|11|12)\s+\S+\s+\S+\s+)1k\s*$", rf"\g<1>{rv}", cir, 4)
+        cir = sub1(r"^(C[6-9]\s+\S+\s+0\s+)680p\s*$", rf"\g<1>{cv}", cir, 4)
+        eng.run_cir(f"rev4_deadtime_{tag}", cir, expected_dur_ms=1.0)
+        t = eng.vec("time"); m = t > 0.2e-3; t = t[m]
+        a = (eng.vec("g_q1") - eng.vec("m_plus_brg"))[m] > 3.5; b = eng.vec("g_q3")[m] > 3.5
+        edge = lambda x, s: t[1:][np.diff(x.astype(int)) == s]
+        gap = lambda ons, offs: min(x - offs[offs < x][-1] for x in ons if np.any(offs < x)) * 1e9
+        overlap = bool(np.any(a & b)); g31 = gap(edge(a, 1), edge(b, -1)); g13 = gap(edge(b, 1), edge(a, -1))
+        st = check(f"Dead time {lbl}", (not overlap) and min(g31, g13) >= 200.0, f"overlap={overlap}, gaps={g31:.0f}/{g13:.0f}ns")
+        log(f"| Dead time, {lbl} | Q3 off -> Q1 on={g31:.0f} ns, Q1 off -> Q3 on={g13:.0f} ns, overlap={overlap} | **{st}** |")
+
     log("\n## Summary")
+    if eng.retries:
+        log("*Solver retries (time step only, same circuit and limits): " + "; ".join(eng.retries) + "*")
+        log("")
     if failures:
         log(f"**FAILURES DETECTED ({len(failures)}):**")
         for f in failures:

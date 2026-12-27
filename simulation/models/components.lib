@@ -150,14 +150,15 @@ R_O n3 Y 30
 * ----------------------------------------------------------------------------
 * 4. TI TMCS1123A5A (150mV/A, 0.72mR conductor, bidirectional OC with 2.7A hys)
 *    Pins: IP_P IP_N OC_N VOC VS GND
-*    I_OC = 2.5 * V(VOC) / 0.150 (0.601V -> 10.02A / 7.32A; 0.302V -> 5.03A / 2.33A)
+*    I_OC = 2.5 * V(VOC) / 0.150 (0.597V -> 9.94A / 7.24A; 0.299V -> 4.99A / 2.29A)
+*    VOC input impedance 120k per datasheet (loads the R29-R31 divider slightly)
 *    t_OC ~ 150ns (100ns typ + margin)
 * ----------------------------------------------------------------------------
 .SUBCKT TMCS1123A5A IP_P IP_N OC_N VOC VS GND
 V_SNS  IP_P n_ip1 0
 R_COND n_ip1 n_ip2 0.72m
 L_COND n_ip2 IP_N 5n
-R_VOC  VOC GND 10MEG
+R_VOC  VOC GND 120k
 * Norton current-source form: mathematically identical 1k*216p (~150ns) RC filter,
 * ZERO behavioral V-source branch rows in MNA -> rock-solid transient convergence!
 H_SNS  n_isns GND V_SNS 1.0

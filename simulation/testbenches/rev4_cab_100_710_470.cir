@@ -42,6 +42,7 @@ R29   vcc5    voc_mid 7.32k
 R30   voc_mid voc_pin 8.25k
 R_JP1 voc_mid voc_pin 1m
 R31   voc_pin 0       1.00k
+C46   voc_pin 0       10u ic=0.59659
 R32   vcc5    oc_n    4.7k
 R33   oc_n    oc_n_flt 470.0
 C32   oc_n_flt 0       1e-09

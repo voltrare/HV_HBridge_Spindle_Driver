@@ -6,7 +6,7 @@
 ---
 
 ## 1. Key Features
-- **Closed-Loop Hardware Current Limit (`10 A` / `5 A`):** Isolated Hall sensor `U8` (`TI TMCS1123A5AQDVGR`, `150 mV/A`, `2.7 A` internal hysteresis) in series with `M+` across the galvanic isolation barrier. Jumper `JP1` selects **`10.0 A`** (closed, `VOC = 0.601 V`) or **`5.0 A`** (open, fail-safe, `VOC = 0.302 V`). Survives instantaneous PWM jumps (`10→100%`, `100→10%`, `fwd↔rev`), locked-rotor jams, and `M+ → GNDPWR` shorts with **no FPGA ramping required**.
+- **Closed-Loop Hardware Current Limit (`10 A` / `5 A`):** Isolated Hall sensor `U8` (`TI TMCS1123A5AQDVGR`, `150 mV/A`, `2.7 A` internal hysteresis) in series with `M+` across the galvanic isolation barrier. Jumper `JP1` selects **`10.0 A`** (closed, `VOC = 0.597 V`) or **`5.0 A`** (open, fail-safe, `VOC = 0.299 V`); `C46` (`10 µF`) at `U8` pin 9 filters `VOC` against switching noise. Survives instantaneous PWM jumps (`10→100%`, `100→10%`, `fwd↔rev`), locked-rotor jams, and `M+ → GNDPWR` shorts with **no FPGA ramping required**.
 - **Active-Drive Interlock (`74HCT00` + `74HCT08` pre-`74HCT245`):** `U9` (`74HCT00D`) + `U10` (`74HCT08D`) gate `PWM_A`, `PWM_B`, and `EN_G` with `EN_OK = EN_HI & OC_N_FLT` **before** `U7` (`74HCT245D`, `~OE` tied LOW for active low-impedance drive, `~210 ns` OC turn-off). `R36 (470 Ω) || D21 + C35 (220 pF)` prevents low-side re-enable races; `R34 (10 kΩ) / R35 (15 kΩ)` reports `FAULT` to `J1.5` at `3.0 V` (`≤ 0.44 mA` max back-feed into an unpowered 3.3 V FPGA; `D5` DNP).
 - **Automatic Supply-Tracking HV-Side Brake (`+15 V / GNDPWR`):** Series Schottky blocking diode `D20` (`MBR20200CT`, both legs paralleled, dedicated `≤ 4 °C/W` heatsink) separates supply `Va` from DC-link `Vb`. `U11` (`TL431AIDBZR`, `R41 = 6.8 kΩ`), `U12` (`LM2903B` dual comparator), and `U13` (`1EDN8511BXUSA1`, `8 V` UVLO) automatically fire `Q5` into the external `RX24 20 Ω / 100 W` brake resistor at **`Vb_on ≈ 1.147 × Va + 5.73 V`** (`~120.4 V` at `100 V` supply, `~1.5 V` hysteresis), with a wire-AND open-`Va` cutoff (`Va < 14.7 V` disables comparator) and a `2 × 68 V` (`1N5266B`) backup overvoltage clamp (`~141 V`).
 - **Tamed CoolMOS™ CFD7 Switching Stage (`Q1–Q5`):** 5× Infineon `IPW60R018CFD7XKSA1` (`600 V`, `18 mΩ max`, `TO-247-3`) driven by 4× isolated `1ED3122MU12HXUMA1` (`U1–U4`, `5.7 kVrms`, Active Miller Clamp; `U5` removed) + `U13` (`1EDN8511B` for `Q5`). `D17/D18` removed; `R15–R18 = 33 Ω || SS24`; per-half-bridge `4.7 Ω / 3 W` (`Vishay PR03`) + `4.7 nF / 630 V` (`WIMA FKP1`) switch snubbers and `0.47 µF / 250 V` (`WIMA MKS4`) + `1.0 Ω / 2 W` (`Vishay PR02`) bus dampers keep `V_hv < 200 V` and `D19` reverse voltage `< 145 V`.
@@ -79,21 +79,24 @@
 
 ---
 
-## 5. Verified SPICE Results Summary (`ngspice-46`, 31 Runs — All Quantitative Checks Passed)
+## 5. Verified SPICE Results Summary (`ngspice-46`, 38 Runs incl. `C46` — All Quantitative Checks Passed)
 
 *(Full tables and limits in [simulation/results/report_rev4.md](simulation/results/report_rev4.md).)*
 
 | Verification Check | Measured Rev 4 Result | Limit / Margin | Status |
 |---|---|---|---|
-| **Snubber Ringing @ `100 V` Regen (`20 kHz`)** | `Vb = 121.4 V`, `D19 VR = 122.4 V`, `V_hv = 169.4 V`, `V_DS = 228.5 V` | Bus & `D19 < 200 V`, `V_DS < 500 V` | **PASS** |
-| **Snubber Ringing @ `120 V` Ceiling (`20 kHz`)** | `Vb = 141.0 V`, `D19 VR = 140.7 V`, `V_hv = 191.1 V`, `V_DS = 241.1 V` | Bus & `D19 < 200 V`, `V_DS < 500 V` | **PASS** |
+| **Snubber Ringing @ `100 V` Regen (`20 kHz`)** | `Vb = 121.3 V`, `D19 VR = 123.2 V`, `V_hv = 170.3 V`, `V_DS = 229.8 V` | Bus & `D19 < 200 V`, `V_DS < 500 V` | **PASS** |
+| **Snubber Ringing @ `120 V` Ceiling (`20 kHz`)** | `Vb = 141.1 V`, `D19 VR = 143.1 V`, `V_hv = 192.6 V`, `V_DS = 243.7 V` | Bus & `D19 < 200 V`, `V_DS < 500 V` | **PASS** |
 | **Normal-Run Brake-Off (`24, 48, 100, 105 V`)** | `Q5 V_gs ≤ 0.020 V`, `\|I_brake\| ≤ 5.3 mA` AC (`0 mA` DC) | `< 10 mA`, `V_gs < 0.5 V` | **PASS** |
 | **Snubber Heating (`100 V`, `30 kHz`, `6–10 A`)** | `R39 = 0.54–0.61 W`, `R37/R38 = 0.08–0.10 W`, `P_FET = 5.86–7.37 W` | `PR03 < 3 W`, `PR02 < 2 W` | **PASS** |
-| **Motor Range Corners (`24–100 V`, `J = 10⁻⁵..10⁻³`)** | `\|I_mot\| ≤ 10.10 A` (`10 A`), `4.90 A` (`5 A`), `Vb ≤ 122.4 V` | `≤ I_lim + 1.5 A`, `Vb < 160 V` | **PASS** |
+| **Motor Range Corners (`24–100 V`, `J = 10⁻⁵..10⁻³`)** | `\|I_mot\| ≤ 10.03 A` (`10 A`), `4.86 A` (`5 A`), `Vb ≤ 122.3 V` | `≤ I_lim + 1.5 A`, `Vb < 160 V` | **PASS** |
 | **Cable Capacitance False-`OC_n` (`100 V`, `30 kHz`)** | Clean `0.5–5.0 nF`; trips at `10 nF` (`+5 nF` shield) | `≤ 5 nF` (~15–20 m cable) clean | **Verified** |
-| **Short `M+ → GNDPWR` (`5 µH` & `1 µH`)** | `I_short = 19.5 / 48.3 A`, `I_Q1 ≤ 56.1 A`, `V_DS ≤ 148 V`, `Q1` off `< 2 µs` | `I_Q1 < 150 A`, `V_DS < 500 V` | **PASS** |
-| **`Va` Divider Open (`12 ms`, idle → regen)** | Idle: `V_gs = 0.01 V`, `I_brk = 3.0 mA`; Regen: **`141.2 V`**, `V_gs = 15.0 V`, `I_brk = 7.01 A` | Idle OFF; backup clamps `139–155 V` | **PASS** |
+| **Short `M+ → GNDPWR` (`5 µH` & `1 µH`)** | `I_short = 19.4 / 47.9 A`, `I_Q1 ≤ 55.9 A`, `V_DS ≤ 148 V`, `Q1` off `< 2 µs` | `I_Q1 < 150 A`, `V_DS < 500 V` | **PASS** |
+| **`Va` Divider Open (`12 ms`, idle → regen)** | Idle: `V_gs = 0.01 V`, `I_brk = 3.0 mA`; Regen: **`141.1 V`**, `V_gs = 15.0 V`, `I_brk = 7.00 A` | Idle OFF; backup clamps `139–155 V` | **PASS** |
 | **`J6` Open + `15 V` @ `13.5 V`** | `~EN = 3.00 V`, `Q1–Q5 V_gs = 0.00 V`, `TL431 = 2.500 V` (`1.57 mA`) | `2.7–3.3 V`, `< 0.5 V`, `I_k ≥ 1.2 mA` | **PASS** |
+| **`5 V` Power-Up (`C46` empty, PWM already on)** | `I_mot ≤ 3.44 A` (first `5 ms`), `≤ 9.39 A` after; `Q5` stays off | `≤ 5 A` / `≤ 11.5 A` | **PASS** |
+| **`5 V` Lost While Running** | All `V_gs = 0.00 V`, `Vb ≤ 100.0 V` | `< 0.5 V`, `< 160 V` | **PASS** |
+| **Dead Time (RC worst case −1 % / −5 %)** | Gaps `476 ns` / `986 ns`, no `Q1/Q3` overlap | `≥ 200 ns` | **PASS** |
 
 ---
 
@@ -103,3 +106,4 @@
 3. **Heatsink Isolation:** Fit **TO-247 Sil-Pads + M3 insulating shoulder bushings** on all 5 MOSFETs (`Q1–Q5`) on the shared heatsink (`> 10 MΩ` check before power-up). Give `D20` (`ITO-220AB`) its own `≤ 4 °C/W` clip-on heatsink (both outer legs paralleled).
 4. **Critical Components & DNP Parts:** Install a **500 V DC rated `10 A` ceramic fuse** (`Littelfuse 0505010.MX500P`) in `F1`. Leave **`D2–D5` and `C32` unpopulated (`DNP`)**.
 5. **PWM Duty Limit:** Keep motor PWM **`≤ 95%` at 20 kHz** (`≤ 92%` at 30 kHz) to maintain high-side bootstrap charge.
+6. **Wait After Switch-Off:** `C25/C26` can stay charged after the supply is unplugged (`100 V → 50 V` takes `~70 s`, `→ 10 V` takes `~4 min`). Wait `5 min` and **measure `HV_100V` to `GNDPWR`** before touching the board.
