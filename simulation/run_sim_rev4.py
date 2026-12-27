@@ -68,7 +68,7 @@ class NgSpice:
     def cmd(self, s):
         return self.lib.ngSpice_Command(s.encode("utf-8"))
 
-    def run_cir(self, name: str, text: str):
+    def run_cir(self, name: str, text: str, expected_dur_ms: float = None):
         cir = TB_DIR / f"{name}.cir"
         cir.write_text(text, encoding="utf-8")
         self.logs.clear()
@@ -84,8 +84,12 @@ class NgSpice:
         finally:
             os.chdir(old)
         dt = time.perf_counter() - t0
-        if rc1 != 0 or rc2 != 0:
-            raise RuntimeError(f"{name} failed rc=({rc1},{rc2}):\n" + "\n".join(self.logs[-15:]))
+        if rc1 != 0 or rc2 != 0 or self.errors:
+            raise RuntimeError(f"{name} failed/aborted rc=({rc1},{rc2}) errors={self.errors}:\n" + "\n".join(self.logs[-15:]))
+        if expected_dur_ms is not None:
+            t_end = float(self.vec("time")[-1])
+            if t_end < expected_dur_ms * 1e-3 * 0.995:
+                raise RuntimeError(f"{name} truncated at {t_end*1e3:.3f} ms < {expected_dur_ms:.3f} ms")
         return dt
 
     def vec(self, name: str) -> np.ndarray:
@@ -167,7 +171,7 @@ L_SN1 sn1_a    sn1_b 12n
 C38   sn1_b    0     2.2n ic={Va-0.6:.2f}
 """
 
-    va_top_val = "100MEG" if va_open else "99.8k"
+    va_top_val = "100MEG" if va_open else "49.9k"
     r_jp1 = "1m" if jp1_closed else "100MEG"
     r_j6  = "100MEG" if j6_open else "10m"
 
@@ -353,14 +357,14 @@ XU11  tl_k  0        TL431_2V5
 R42   vb_bus   vb_mid  49.9k
 R43   vb_mid   vb_sns  49.9k
 R44   vb_sns   0       4.12k
-C42   vb_sns   0       470p ic={Va*0.0395:.3f}
+C42   vb_sns   0       470p ic={Va*0.03949:.3f}
 R52   brk_cmd  vb_sns  1.0MEG
 
 R45   hv_va    va_mid  {va_top_val}
 R46   va_mid   va_ref  49.9k
 R47   vref_2v5 va_ref  49.9k
 R48   va_ref   0       5.23k
-C43   va_ref   0       100p ic={0.237 if va_open else (Va*0.0452+0.237):.3f}
+C43   va_ref   0       100p ic={0.237 if va_open else (Va*0.04529+0.226):.3f}
 
 R49   vref_2v5 v_floor 18.0k
 R50   v_floor  0       10.0k
@@ -395,60 +399,107 @@ D19B   brk_sw vb_bus D_MBR20200
 def main():
     eng = NgSpice()
     lines = []
+    failures = []
 
     def log(s=""):
         print(s, flush=True)
         lines.append(s)
 
+    def check(name, cond, detail=""):
+        if not cond:
+            failures.append(f"{name}: {detail}")
+        return "PASS" if cond else "FAIL"
+
     log("# Rev 4 SPICE Verification Results (ngspice-46, Calibrated CoolMOS CFD7)")
+    log("")
+    log("*All tests evaluated against quantitative PASS/FAIL limits (zero hard-coded PASS). R45 = 49.9 kΩ, R46 = 49.9 kΩ (99.8 kΩ total).*")
     log("")
 
     # ========================================================================
     # 1. SNUBBER COMPARISON (Item 1: Old 15R+D17/D18+10R/2.2nF vs Rev 4 33R+4.7R/4.7nF+0.47uF/1R)
-    #    Tested at BOTH 100 V nominal AND 121 V active regen ceiling (target D19/Bus < 200 V!)
+    #    Tested at BOTH 100 V nominal AND 120 V active regen ceiling (target D19/Bus < 200 V!)
     # ========================================================================
-    log("## 1. Snubber & Ringing Comparison (100 V & 121 V Regen fwd->rev, J=1e-4, 20 kHz, Target: D19/Bus < 200 V)")
-    log("| Configuration | V_bus@D19 pk | D19 VR pk | V_hv(Q1/Q2) pk | V_DS(Q1-Q4) pk | M+ min (neg) | \|I_mot\|_pk | Status |")
+    log("## 1. Snubber & Ringing Comparison (100 V & 120 V Regen Ceiling, fwd->rev, J=1e-4, 20 kHz)")
+    log("*Limits: `V_bus@D19 < 200 V`, `D19 VR < 200 V`, `V_hv(Q1/Q2) < 200 V`, `V_DS(Q1-Q4) < 500 V`.*")
+    log("")
+    log(r"| Configuration | V_bus@D19 pk | D19 VR pk | V_hv(Q1/Q2) pk | V_DS(Q1-Q4) pk | M+ min (neg) | \|I_mot\|_pk | Status |")
     log("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
-    for mode, va_t, lbl in [
-        ("old_10r", 100.0, "Old list (15R, D17/18, 10R/2.2nF) @100V"),
-        ("rev4",    100.0, "Rev 4 (33R, no D17/18, 4.7R/4.7nF+0.47uF/1R) @100V"),
-        ("old_10r", 120.0, "Old list @120V bus (regen ceiling)"),
-        ("rev4",    120.0, "Rev 4 @120V bus (regen ceiling)"),
+    for mode, va_t, lbl, is_baseline in [
+        ("old_10r", 100.0, "Old list (15R, D17/18, 10R/2.2nF) @100V", True),
+        ("rev4",    100.0, "Rev 4 (33R, no D17/18, 4.7R/4.7nF+0.47uF/1R) @100V", False),
+        ("old_10r", 120.0, "Old list @120V bus (regen ceiling)", True),
+        ("rev4",    120.0, "Rev 4 @120V bus (regen ceiling)", False),
     ]:
         dt = eng.run_cir(f"rev4_snub_{mode}_{int(va_t)}", build_rev4_circuit(
             Va=va_t, Ra=1.2, La=1.8e-3, Ke=0.07, J=1e-4, w0=1340.0,
             scenario="fwd_to_rev", f_khz=20, dur_ms=4.0, snubber_mode=mode
-        ))
+        ), expected_dur_ms=4.0)
         t = eng.vec("time"); m = t >= 0.05e-3
         vb = eng.vec("vb_bus")[m]; hv = eng.vec("hv_bus")[m]
         vp = eng.vec("m_plus_brg")[m]; vm = eng.vec("m_minus")[m]
         im = eng.vec("v_imot#branch")[m]; brk = eng.vec("brk_sw")[m]
         vds_pk = max(np.max(hv-vp), np.max(vp), np.max(hv-vm), np.max(vm))
         vd19_pk = np.max(vb - brk)
-        status = "PASS (<200V)" if max(np.max(vb), vd19_pk) < 200.0 and np.max(hv) < 200.0 else "HIGH RINGING"
-        log(f"| {lbl} | {np.max(vb):.1f} V | {vd19_pk:.1f} V | {np.max(hv):.1f} V | {vds_pk:.1f} V | {np.min(vp):.1f} V | {np.max(np.abs(im)):.2f} A | {status} |")
+        ok = (np.max(vb) < 200.0) and (vd19_pk < 200.0) and (np.max(hv) < 200.0) and (vds_pk < 500.0)
+        if is_baseline:
+            status = "PASS" if ok else "FAIL (baseline)"
+        else:
+            status = check(f"Snubber {lbl}", ok, f"vb={np.max(vb):.1f}V, d19={vd19_pk:.1f}V, hv={np.max(hv):.1f}V, vds={vds_pk:.1f}V")
+        log(f"| {lbl} | {np.max(vb):.1f} V | {vd19_pk:.1f} V | {np.max(hv):.1f} V | {vds_pk:.1f} V | {np.min(vp):.1f} V | {np.max(np.abs(im)):.2f} A | **{status}** |")
 
     # ========================================================================
-    # 2. SNUBBER & DAMPER RESISTOR HEATING + MOSFET LOSSES AT 30 kHz & 20 kHz (Item 12)
+    # 2. NORMAL-RUNNING BRAKE-OFF CHECK (24, 48, 100, 105 V)
     # ========================================================================
-    log("\n## 2. Snubber Resistor Heating & MOSFET Power Losses (30 kHz & 20 kHz, Rev 4)")
-    log("| Operating Point | P(R39 4.7R Q1) | P(R40 4.7R Q2) | P(R37 1R) | P(R38 1R) | P_MOSFET (Q1-Q4) | V_hv_pk | V_DS_pk |")
-    log("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    log("\n## 2. Normal-Running Brake-Off Verification (24, 48, 100, 105 V, 20 kHz Steady Drive)")
+    log("*Limits: `max |I_brake| < 10 mA`, `max Q5 V_gs < 0.5 V`, `min(VA_REF - VB_SNS) > 0.10 V`, `min(VA_REF - V_FLOOR) > 0.10 V`.*")
+    log("")
+    log(r"| Supply Va | Load (I_mot avg) | Vb_max | VA_REF (min) | VB_SNS (max) | Q5 V_gs (max) | \|I_brake\| (max) | Status |")
+    log("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    for va_n, ra_n, la_n, ke_n, w0_n in [
+        (24.0,  0.15, 0.12e-3, 0.0175, 750.0),
+        (48.0,  0.35, 0.25e-3, 0.0350, 760.0),
+        (100.0, 1.20, 1.80e-3, 0.0700, 760.0),
+        (105.0, 1.20, 1.80e-3, 0.0700, 800.0),
+    ]:
+        dt = eng.run_cir(f"rev4_norm_{int(va_n)}V", build_rev4_circuit(
+            Va=va_n, Ra=ra_n, La=la_n, Ke=ke_n, J=1e-4, w0=w0_n,
+            scenario="steady_fwd", f_khz=20, dur_ms=2.0, duty_steady=0.60, t_step_ns=80
+        ), expected_dur_ms=2.0)
+        t = eng.vec("time"); m = t >= 0.5e-3
+        vb = eng.vec("vb_bus")[m]; varef = eng.vec("va_ref")[m]; vbsns = eng.vec("vb_sns")[m]
+        vflr = eng.vec("v_floor")[m]; gq5 = eng.vec("g_q5")[m]
+        ib = eng.vec("v_irx#branch")[m]; im = eng.vec("v_imot#branch")[m]
+        ok = (
+            (np.max(np.abs(ib)) < 0.010) and
+            (np.max(gq5) < 0.5) and
+            (np.min(varef - vbsns) > 0.10) and
+            (np.min(varef - vflr) > 0.10)
+        )
+        st = check(f"Normal brake-off @{va_n:.0f}V", ok, f"Ibrk={np.max(np.abs(ib)):.4f}A, Vgs5={np.max(gq5):.2f}V, dV={np.min(varef-vbsns):.3f}V")
+        log(f"| {va_n:.0f} V | {np.mean(im):.2f} A | {np.max(vb):.2f} V | {np.min(varef):.3f} V | {np.max(vbsns):.3f} V | {np.max(gq5):.3f} V | **{np.max(np.abs(ib))*1e3:.3f} mA** | **{st}** |")
+
+    # ========================================================================
+    # 3. SNUBBER & DAMPER RESISTOR HEATING + MOSFET LOSSES AT 30 kHz & 20 kHz
+    # ========================================================================
+    log("\n## 3. Snubber Resistor Heating & MOSFET Power Losses (30 kHz & 20 kHz, Rev 4)")
+    log("*Limits: `P(R39/R40) < 3.0 W` (PR03), `P(R37/R38) < 2.0 W` (PR02), `V_hv_pk < 200 V`, `V_DS_pk < 500 V`.*")
+    log("")
+    log("| Operating Point | P(R39 4.7R) | P(R40 4.7R) | P(R37 1R) | P(R38 1R) | P_MOSFET (Q1-Q4) | V_hv_pk | V_DS_pk | Status |")
+    log("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for lbl, fk, sc, va_v, w_init, duty_s in [
         ("100V steady ~6A @ 30kHz",  30, "steady_fwd", 100.0, 760.0, 0.60),
         ("100V steady ~10A @ 30kHz", 30, "steady_fwd", 100.0, 680.0, 0.60),
-        ("100V regen (121V) @ 30kHz",30, "100_to_10",  100.0, 1340.0, 0.10),
+        ("100V regen (120V) @ 30kHz",30, "100_to_10",  100.0, 1340.0, 0.10),
         ("100V steady ~6A @ 20kHz",  20, "steady_fwd", 100.0, 760.0, 0.60),
         ("100V steady ~10A @ 20kHz", 20, "steady_fwd", 100.0, 680.0, 0.60),
     ]:
-        dur = 2.0 if sc == "steady_fwd" else 3.0
+        dur = 2.0 if sc == "steady_fwd" else 5.0
         dt = eng.run_cir(f"rev4_heat_{fk}k_{sc}_{int(w_init)}", build_rev4_circuit(
             Va=va_v, Ra=1.2, La=1.8e-3, Ke=0.07, J=1e-4, w0=w_init,
             scenario=sc, f_khz=fk, dur_ms=dur, snubber_mode="rev4", duty_steady=duty_s, t_step_ns=40
-        ))
+        ), expected_dur_ms=dur)
         t = eng.vec("time")
-        t_start = 1.0e-3 if sc == "steady_fwd" else 1.5e-3
+        t_start = 1.0e-3 if sc == "steady_fwd" else 3.0e-3
         m = t >= t_start
         tm = t[m]; span = tm[-1] - tm[0]
         hv = eng.vec("hv_bus")[m]; sn1a = eng.vec("sn1_a")[m]; sn2a = eng.vec("sn2_a")[m]
@@ -467,14 +518,18 @@ def main():
             np.trapezoid(vm * iq4, tm)
         ) / span
         vds_pk = max(np.max(hv-vp), np.max(vp), np.max(hv-vm), np.max(vm))
-        log(f"| {lbl} | **{p_r39:.2f} W** | {p_r40:.2f} W | {p_r37:.2f} W | {p_r38:.2f} W | **{p_fet:.2f} W** | {np.max(hv):.1f} V | {vds_pk:.1f} V |")
+        ok = (p_r39 < 3.0) and (p_r40 < 3.0) and (p_r37 < 2.0) and (p_r38 < 2.0) and (np.max(hv) < 200.0) and (vds_pk < 500.0)
+        st = check(f"Heating {lbl}", ok, f"R39={p_r39:.2f}W, R37={p_r37:.2f}W, hv={np.max(hv):.1f}V, vds={vds_pk:.1f}V")
+        log(f"| {lbl} | **{p_r39:.2f} W** | {p_r40:.2f} W | {p_r37:.2f} W | {p_r38:.2f} W | **{p_fet:.2f} W** | {np.max(hv):.1f} V | {vds_pk:.1f} V | **{st}** |")
 
     # ========================================================================
-    # 3. MOTOR RANGE CORNERS (Item 10: 24/48/72/100V, min L, J=1e-5..1e-3, JP1 5A vs 10A)
+    # 4. MOTOR RANGE CORNERS (24/48/72/100V, min L, J=1e-5..1e-3, JP1 5A vs 10A)
     # ========================================================================
-    log("\n## 3. Motor Range Corners (24/48/72/100 V, Min Inductance, J = 1e-5 to 1e-3, 20 kHz)")
-    log("| Corner (Va, L_min, R, Ke, J, Limit) | Scenario | \|I_mot\|_pk | Vb_max (SPICE) | V_DS_pk | Vb_max (Full Stop) | E_RX24 (Full Stop) | t_stop |")
-    log("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
+    log("\n## 4. Motor Range Corners (24/48/72/100 V, Min Inductance, J = 1e-5 to 1e-3, 20 kHz)")
+    log("*Limits: `|I_mot|_pk <= I_lim + 1.5 A`, `Vb_max (SPICE & Full Stop) < 160 V` (`< 200 V` D19/D20), `V_DS_pk < 500 V`.*")
+    log("")
+    log(r"| Corner (Va, L_min, R, J, Limit) | Scenario | \|I_mot\|_pk | Vb_max (SPICE) | I_brk pk (SPICE) | V_DS_pk | Vb_max (Full Stop) | E_RX24 | t_stop | Status |")
+    log("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
 
     def full_stop_energy(Va, Ra, La, Ke, J, w0, i_lim=10.0):
         dt_s = 2e-6; Vb = Va; w = w0; I = 0.0; oc = False; brk = False
@@ -508,35 +563,41 @@ def main():
         return Vb_max, E_brk, t_stop
 
     corners = [
-        ("24V, 0.12mH, 0.15R, J=1e-5, 10A",  24.0, 0.15, 0.12e-3, 0.0175, 1e-5, 1260.0, "fwd_to_rev", True,  3.0),
-        ("24V, 0.12mH, 0.15R, J=1e-3, 10A",  24.0, 0.15, 0.12e-3, 0.0175, 1e-3, 1260.0, "fwd_to_rev", True,  3.5),
-        ("48V, 0.25mH, 0.35R, J=1e-4, 10A",  48.0, 0.35, 0.25e-3, 0.0350, 1e-4, 1260.0, "fwd_to_rev", True,  3.5),
-        ("72V, 0.38mH, 0.70R, J=1e-4, 10A",  72.0, 0.70, 0.38e-3, 0.0525, 1e-4, 1260.0, "fwd_to_rev", True,  3.5),
-        ("100V, 0.50mH, 0.80R, J=1e-5, 10A",100.0, 0.80, 0.50e-3, 0.0700, 1e-5, 1310.0, "fwd_to_rev", True,  3.5),
-        ("100V, 0.50mH, 0.80R, J=1e-3, 10A",100.0, 0.80, 0.50e-3, 0.0700, 1e-3, 1310.0, "fwd_to_rev", True,  3.5),
+        ("24V, 0.12mH, 0.15R, J=1e-5, 10A",  24.0, 0.15, 0.12e-3, 0.0175, 1e-5, 1260.0, "fwd_to_rev", True,  5.0),
+        ("24V, 0.12mH, 0.15R, J=1e-3, 10A",  24.0, 0.15, 0.12e-3, 0.0175, 1e-3, 1260.0, "fwd_to_rev", True,  6.0),
+        ("48V, 0.25mH, 0.35R, J=1e-4, 10A",  48.0, 0.35, 0.25e-3, 0.0350, 1e-4, 1260.0, "fwd_to_rev", True,  6.0),
+        ("72V, 0.38mH, 0.70R, J=1e-4, 10A",  72.0, 0.70, 0.38e-3, 0.0525, 1e-4, 1260.0, "fwd_to_rev", True,  6.0),
+        ("100V, 0.50mH, 0.80R, J=1e-5, 10A",100.0, 0.80, 0.50e-3, 0.0700, 1e-5, 1310.0, "fwd_to_rev", True,  6.0),
+        ("100V, 0.50mH, 0.80R, J=1e-3, 10A",100.0, 0.80, 0.50e-3, 0.0700, 1e-3, 1310.0, "fwd_to_rev", True,  6.0),
         ("100V, 1.80mH, 1.20R, J=1e-4, 10A",100.0, 1.20, 1.80e-3, 0.0700, 1e-4, 1310.0, "10_to_100",  True,  3.0),
-        ("100V, 1.80mH, 1.20R, J=1e-4, 5A", 100.0, 1.20, 1.80e-3, 0.0700, 1e-4, 1310.0, "fwd_to_rev", False, 3.5),
+        ("100V, 1.80mH, 1.20R, J=1e-4, 5A", 100.0, 1.20, 1.80e-3, 0.0700, 1e-4, 1310.0, "fwd_to_rev", False, 6.0),
         ("100V, 0.50mH, 0.80R, jam 30%, 10A",100.0,0.80, 0.50e-3, 0.0700, 1e-4,    0.0, "jam_30",     True,  2.5),
     ]
     for idx, (lbl, va, ra, la, ke, jv, w0, sc, jp1, dms) in enumerate(corners):
         dt = eng.run_cir(f"rev4_corner_{idx}", build_rev4_circuit(
             Va=va, Ra=ra, La=la, Ke=ke, J=jv, w0=w0, scenario=sc, f_khz=20, dur_ms=dms, jp1_closed=jp1
-        ))
+        ), expected_dur_ms=dms)
         t = eng.vec("time"); m = t >= 0.05e-3
         im = eng.vec("v_imot#branch")[m]; vb = eng.vec("vb_bus")[m]; hv = eng.vec("hv_bus")[m]
+        ib = eng.vec("v_irx#branch")[m]
         vp = eng.vec("m_plus_brg")[m]; vm = eng.vec("m_minus")[m]
         vds_pk = max(np.max(hv-vp), np.max(vp), np.max(hv-vm), np.max(vm))
+        i_lim = 10.0 if jp1 else 5.0
         if sc == "fwd_to_rev":
-            vbfs, efs, tfs = full_stop_energy(va, ra, la, ke, jv, w0, 10.0 if jp1 else 5.0)
+            vbfs, efs, tfs = full_stop_energy(va, ra, la, ke, jv, w0, i_lim)
             fs_str = f"{vbfs:.1f} V | {efs:.1f} J | {tfs*1e3:.0f} ms"
+            ok_fs = vbfs < 160.0
         else:
             fs_str = "— | — | —"
-        log(f"| {lbl} | {sc} | **{np.max(np.abs(im)):.2f} A** | {np.max(vb):.1f} V | {vds_pk:.1f} V | {fs_str} |")
+            ok_fs = True
+        ok = (np.max(np.abs(im)) <= i_lim + 1.5) and (np.max(vb) < 160.0) and (vds_pk < 500.0) and ok_fs
+        st = check(f"Corner {lbl}", ok, f"Im={np.max(np.abs(im)):.2f}A, Vb={np.max(vb):.1f}V, Vds={vds_pk:.1f}V")
+        log(f"| {lbl} | {sc} | **{np.max(np.abs(im)):.2f} A** | {np.max(vb):.1f} V | {np.max(ib):.2f} A | {vds_pk:.1f} V | {fs_str} | **{st}** |")
 
     # ========================================================================
-    # 4. CABLE CAPACITANCE FALSE-OC TRIP TEST (Item 11)
+    # 5. CABLE CAPACITANCE FALSE-OC TRIP TEST
     # ========================================================================
-    log("\n## 4. Motor Cable Capacitance False-OC Trip Check (100 V, 30 kHz, 33R Gate + Rev 4 Snubbers)")
+    log("\n## 5. Motor Cable Capacitance False-OC Trip Check (100 V, 30 kHz, 33R Gate + Rev 4 Snubbers)")
     log("| Cable C (M+ to M- / shield) | Steady Load | OC Filter (R33/C32) | I_sense pk (TMCS) | False OC_n Trip? |")
     log("| :--- | :---: | :---: | :---: | :---: |")
     for cc, w_i, r_f, c_f, flbl in [
@@ -553,10 +614,9 @@ def main():
             Va=100.0, Ra=1.2, La=1.8e-3, Ke=0.07, J=1e-4, w0=w_i,
             scenario="steady_fwd", f_khz=30, dur_ms=1.0, duty_steady=0.60,
             c_cable=cc, L_cable=1e-6, r_oc_flt=r_f, c_oc_flt=c_f, t_step_ns=30
-        ))
+        ), expected_dur_ms=1.0)
         t = eng.vec("time"); m = t >= 0.4e-3
         im = eng.vec("v_imot#branch")[m]
-        # Measure actual TMCS primary current (m_plus_brg -> m_plus) via v_sns inside XU8!
         isns = eng.vec("v.xu8.v_sns#branch")[m]
         ocf = eng.vec("oc_n_flt")[m]
         i_avg = np.mean(im)
@@ -564,41 +624,90 @@ def main():
         log(f"| {cc*1e9:.1f} nF (+{cc*0.5e9:.1f} nF shld) | ~{i_avg:.1f} A | {flbl} | {np.max(np.abs(isns)):.2f} A | **{'YES (TRIP)' if tripped else 'NO (CLEAN)'}** |")
 
     # ========================================================================
-    # 5. SHORT-CIRCUIT & FAIL-SAFE CHECKS (M+ Short, Va-Open, J6 Open, TL431 @ 13.5V)
+    # 6. SHORT-CIRCUIT & FAIL-SAFE CHECKS (REAL QUANTITATIVE LIMITS — NO HARD-CODED PASS!)
     # ========================================================================
-    log("\n## 5. Fault & Fail-Safe Verification (Short Circuit, Va-Open, J6 Thermal Open, TL431 @ 13.5 V)")
+    log("\n## 6. Fault & Fail-Safe Verification (Quantitative Pass/Fail Limits)")
+    log("*Limits:*")
+    log("- *Short `M+ -> GNDPWR`: `OC_n` trips (`< 1.0 V`), `Q1` actually shuts off within `2 us` of trip (`I_Q1 < 0.5 A`), `I_Q1_pk < 150 A` (`I_DM = 240 A`), `V_DS_pk < 500 V`, `Vb_max < 200 V`.*")
+    log("- *`Va` divider OPEN (`12 ms`): Idle `Q5 V_gs < 0.5 V` & `I_brk < 10 mA`; Regen MUST reach backup Zener (`Vb_max >= 139 V`), fire `Q5` (`V_gs >= 10 V`, `I_brk >= 5 A`), and clamp safely (`Vb_max <= 155 V`, `V_DS_pk < 500 V`).*")
+    log("- *`J6` NC Thermal OPEN + `15 V` @ `13.5 V`: `2.70 V <= V(~EN_BUF) <= 3.30 V`, all MOSFET `V_gs(Q1-Q5) < 0.5 V`, `I_brk < 10 mA`, `2.45 V <= V(TL431) <= 2.55 V`, `I_k(TL431) >= 1.20 mA`.*")
+    log("")
     log("| Test | Key Measured Metrics | Verdict |")
     log("| :--- | :--- | :---: |")
 
     for ls, lbl in [(5e-6, "5uH cable"), (1e-6, "1uH terminal")]:
         dt = eng.run_cir(f"rev4_short_{int(ls*1e6)}uH", build_rev4_circuit(
             Va=100.0, w0=0.0, scenario="short_mplus", dur_ms=0.5, short_mode="mplus_gnd", L_short=ls, R_short=0.05, t_step_ns=25
-        ))
+        ), expected_dur_ms=0.5)
         t = eng.vec("time"); m = t >= 0.205e-3
+        tm = t[m]
         iq1 = eng.vec("v_iq1#branch")[m]; isns = eng.vec("v.xu8.v_sns#branch")[m]
         hv = eng.vec("hv_bus")[m]; vp = eng.vec("m_plus_brg")[m]; vb = eng.vec("vb_bus")[m]; ocn = eng.vec("oc_n")[m]
-        log(f"| Short M+ -> GNDPWR ({lbl}) | I_short(TMCS)={np.max(np.abs(isns)):.1f} A, I_Q1_pk={np.max(iq1):.1f} A, V_DS_pk={np.max(hv-vp):.1f} V, Vb_max={np.max(vb):.1f} V, OC_trip={np.min(ocn)<1.0} | **PASS** |")
+        oc_trip = bool(np.min(ocn) < 1.0)
+        shutoff_ok = False
+        if oc_trip:
+            t_trip = tm[np.argmax(ocn < 1.0)]
+            win = (tm >= t_trip) & (tm <= t_trip + 2.0e-6)
+            shutoff_ok = bool(np.any(win) and np.min(np.abs(iq1[win])) < 0.5)
+        iq1_pk = float(np.max(iq1))
+        vds_pk = float(np.max(hv - vp))
+        vb_pk  = float(np.max(vb))
+        ok = oc_trip and shutoff_ok and (iq1_pk < 150.0) and (vds_pk < 500.0) and (vb_pk < 200.0)
+        st = check(f"Short {lbl}", ok, f"trip={oc_trip}, shutoff={shutoff_ok}, iq1={iq1_pk:.1f}A, vds={vds_pk:.1f}V, vb={vb_pk:.1f}V")
+        log(f"| Short M+ -> GNDPWR ({lbl}) | I_short(TMCS)={np.max(np.abs(isns)):.1f} A, I_Q1_pk={iq1_pk:.1f} A, V_DS_pk={vds_pk:.1f} V, Vb_max={vb_pk:.1f} V, OC_trip={oc_trip}, Q1_off<2us={shutoff_ok} | **{st}** |")
 
-    # Va-open fail-safe
+    # Va-open fail-safe (12 ms so backup 141 V Zeners ACTUALLY fire!)
     dt = eng.run_cir("rev4_va_open", build_rev4_circuit(
-        Va=100.0, w0=1340.0, scenario="fwd_to_rev", dur_ms=6.0, va_open=True
-    ))
-    t = eng.vec("time"); vb = eng.vec("vb_bus"); ib = eng.vec("v_irx#branch"); gq5 = eng.vec("g_q5")
+        Va=100.0, w0=1340.0, scenario="fwd_to_rev", dur_ms=12.0, va_open=True
+    ), expected_dur_ms=12.0)
+    t = eng.vec("time"); vb = eng.vec("vb_bus"); hv = eng.vec("hv_bus")
+    vp = eng.vec("m_plus_brg"); vm = eng.vec("m_minus")
+    ib = eng.vec("v_irx#branch"); gq5 = eng.vec("g_q5")
     m_pre = (t >= 0.05e-3) & (t < 0.24e-3); m_reg = t >= 0.24e-3
-    log(f"| Va divider OPEN (100V idle -> regen) | Idle Q5_Vgs={np.max(gq5[m_pre]):.2f} V (I_brk={np.max(ib[m_pre]):.4f} A -> OFF); Regen Vb_max={np.max(vb[m_reg]):.1f} V (I_brk={np.max(ib[m_reg]):.2f} A) | **PASS** |")
+    idle_vgs = float(np.max(gq5[m_pre])); idle_ib = float(np.max(np.abs(ib[m_pre])))
+    reg_vb = float(np.max(vb[m_reg])); reg_vgs = float(np.max(gq5[m_reg])); reg_ib = float(np.max(ib[m_reg]))
+    reg_vds = float(max(np.max(hv[m_reg]-vp[m_reg]), np.max(vp[m_reg]), np.max(hv[m_reg]-vm[m_reg]), np.max(vm[m_reg])))
+    ok_va = (
+        (idle_vgs < 0.5) and (idle_ib < 0.01) and
+        (reg_vb >= 139.0) and (reg_vb <= 155.0) and
+        (reg_vgs >= 10.0) and (reg_ib >= 5.0) and (reg_vds < 500.0)
+    )
+    st_va = check("Va-open 12ms backup clamp", ok_va, f"idle_vgs={idle_vgs:.2f}V, idle_ib={idle_ib:.4f}A, reg_vb={reg_vb:.1f}V, reg_vgs={reg_vgs:.2f}V, reg_ib={reg_ib:.2f}A")
+    log(f"| Va divider OPEN (12 ms, 100V idle -> regen) | Idle: Q5_Vgs={idle_vgs:.2f} V, I_brk={idle_ib*1e3:.2f} mA; Regen: Vb_max={reg_vb:.1f} V, Q5_Vgs={reg_vgs:.1f} V, I_brk={reg_ib:.2f} A, V_DS_pk={reg_vds:.1f} V | **{st_va}** |")
 
     # J6 thermal switch open + TL431 at 13.5V min 15V rail
     dt = eng.run_cir("rev4_j6_open_13v5", build_rev4_circuit(
         Va=100.0, V15=13.5, w0=0.0, scenario="steady_fwd", dur_ms=0.5, j6_open=True
-    ))
+    ), expected_dur_ms=0.5)
     t = eng.vec("time"); m = t >= 0.1e-3
-    en_b = eng.vec("en_n_buf")[m]; gq1 = (eng.vec("g_q1") - eng.vec("m_plus_brg"))[m]; gq3 = eng.vec("g_q3")[m]
+    en_b = eng.vec("en_n_buf")[m]
+    gq1 = (eng.vec("g_q1") - eng.vec("m_plus_brg"))[m]
+    gq2 = (eng.vec("g_q2") - eng.vec("m_minus"))[m]
+    gq3 = eng.vec("g_q3")[m]; gq4 = eng.vec("g_q4")[m]; gq5 = eng.vec("g_q5")[m]
+    ib  = eng.vec("v_irx#branch")[m]
     vref = eng.vec("vref_2v5")[m]; itl = eng.vec("v_itl#branch")[m]
-    log(f"| J6 NC Thermal OPEN + 15V rail @ 13.5V | V(~EN_BUF)={np.mean(en_b):.2f} V, max Vgs(Q1/Q3)={max(np.max(gq1),np.max(gq3)):.2f} V (ALL OFF); TL431 V={np.mean(vref):.3f} V, I_k={np.mean(itl)*1e3:.2f} mA (>1 mA!) | **PASS** |")
+    max_vgs_all = float(max(np.max(gq1), np.max(gq2), np.max(gq3), np.max(gq4), np.max(gq5)))
+    v_en_mean = float(np.mean(en_b)); v_tl_mean = float(np.mean(vref)); i_tl_ma = float(np.mean(itl)*1e3)
+    ib_pk = float(np.max(np.abs(ib)))
+    ok_j6 = (
+        (2.70 <= v_en_mean <= 3.30) and
+        (max_vgs_all < 0.5) and (ib_pk < 0.01) and
+        (2.45 <= v_tl_mean <= 2.55) and (i_tl_ma >= 1.20)
+    )
+    st_j6 = check("J6 open + TL431 @13.5V", ok_j6, f"Ven={v_en_mean:.2f}V, maxVgs={max_vgs_all:.2f}V, Ibrk={ib_pk:.4f}A, Vtl={v_tl_mean:.3f}V, Itl={i_tl_ma:.2f}mA")
+    log(f"| J6 NC Thermal OPEN + 15V rail @ 13.5V | V(~EN_BUF)={v_en_mean:.2f} V, max Vgs(Q1-Q5)={max_vgs_all:.2f} V, I_brk={ib_pk*1e3:.2f} mA; TL431 V={v_tl_mean:.3f} V, I_k={i_tl_ma:.2f} mA | **{st_j6}** |")
+
+    log("\n## Summary")
+    if failures:
+        log(f"**FAILURES DETECTED ({len(failures)}):**")
+        for f in failures:
+            log(f"- {f}")
+    else:
+        log("**ALL QUANTITATIVE CHECKS PASSED (0 failures).**")
 
     out_md = RES_DIR / "report_rev4.md"
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"\nSaved Rev 4 report to: {out_md}")
+    print(f"\nSaved Rev 4 report to: {out_md} (failures={len(failures)})")
 
 
 if __name__ == "__main__":

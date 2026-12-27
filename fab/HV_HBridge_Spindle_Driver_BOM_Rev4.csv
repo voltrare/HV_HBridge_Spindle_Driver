@@ -43,10 +43,10 @@ C32,470pF,C1206C471J5GAC,Capacitor_SMD:C_1206_3216Metric,1,DNP,NEW,DNP: optional
 C33,100nF,CL31B104KBCNNNC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,U9 (74HCT00) VCC decoupling
 C34,100nF,CL31B104KBCNNNC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,U10 (74HCT08) VCC decoupling
 C35,220pF,C1206C221J5GAC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,EN_5V anti-glitch cap (C0G/NP0)
-C36,0.47uF/250V,WIMA MKP4/MKS4 0.47uF 250V P15,Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,HB-A damped bus decoupling film cap
-C37,0.47uF/250V,WIMA MKP4/MKS4 0.47uF 250V P15,Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,HB-B damped bus decoupling film cap
-C38,4.7nF/630V,WIMA FKP2/MKP4 4.7nF 630V (or C0G 630V),Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,Q1 (HB-A) RC snubber cap (>=630V film/C0G)
-C39,4.7nF/630V,WIMA FKP2/MKP4 4.7nF 630V (or C0G 630V),Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,Q2 (HB-B) RC snubber cap (>=630V film/C0G)
+C36,0.47uF/250V,WIMA MKS4F034704C00KSSD,Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,HB-A damped bus decoupling film cap (WIMA MKS4 0.47uF 250V P15)
+C37,0.47uF/250V,WIMA MKS4F034704C00KSSD,Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3,1,,NEW,HB-B damped bus decoupling film cap (WIMA MKS4 0.47uF 250V P15)
+C38,4.7nF/630V,WIMA FKP1J014704B00KSSD,Capacitor_THT:C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3,1,,NEW,Q1 (HB-A) RC snubber pulse film cap (WIMA FKP1 4.7nF 630V P15)
+C39,4.7nF/630V,WIMA FKP1J014704B00KSSD,Capacitor_THT:C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3,1,,NEW,Q2 (HB-B) RC snubber pulse film cap (WIMA FKP1 4.7nF 630V P15)
 C41,100nF,CL31B104KBCNNNC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,U12 (LM2903B) VCC decoupling
 C42,470pF,C1206C471J5GAC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,Vb sense switching-noise filter
 C43,100pF,C1206C101J5GAC,Capacitor_SMD:C_1206_3216Metric,1,,NEW,Va_ref filter (faster than C42 -> safe startup)
@@ -56,7 +56,7 @@ D1,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,,NEW,Logic +5V rail ESD/surge clamp
 D2,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,DNP,NEW,DNP per Rev 4 review
 D3,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,DNP,NEW,DNP per Rev 4 review
 D4,SMAJ5.0A,SMAJ5.0A,Diode_SMD:D_SMA,1,DNP,NEW,DNP per Rev 4 review
-D5,SMAJ3.3A,SMAJ3.3A,Diode_SMD:D_SMA,1,,NEW,3.3V FPGA FAULT output ESD clamp
+D5,SMAJ3.3A,SMAJ3.3A,Diode_SMD:D_SMA,1,DNP,NEW,DNP (SMAJ3.3A leakage loads 10k/15k FAULT divider)
 D6,1N4148,1N4148,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,1,,NEW,Fast turn-off dead-time bypass diode
 D7,1N4148,1N4148,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,1,,NEW,Fast turn-off dead-time bypass diode
 D8,1N4148,1N4148,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,1,,NEW,Fast turn-off dead-time bypass diode
@@ -113,10 +113,10 @@ R33,0R,RC1206JR-070RL,Resistor_SMD:R_1206_3216Metric,1,,NEW,Optional OC cable-no
 R34,10k,RC1206FR-0710KL,Resistor_SMD:R_1206_3216Metric,1,,NEW,FAULT 3.0V divider upper (0.44mA max back-feed)
 R35,15k,RC1206FR-0715KL,Resistor_SMD:R_1206_3216Metric,1,,NEW,FAULT 3.0V divider lower
 R36,470R,RC1206FR-07470RL,Resistor_SMD:R_1206_3216Metric,1,,NEW,EN_5V re-enable delay (~100ns -> 0ns Q3/Q4 race)
-R37,1.0R/2W,PR02 1.0R 2W non-inductive,Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,1,,NEW,HB-A damped bus decoupling resistor
-R38,1.0R/2W,PR02 1.0R 2W non-inductive,Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,1,,NEW,HB-B damped bus decoupling resistor
-R39,4.7R/5W,KOA SPR5C 4.7R / Ohmite OX47GKE (>=3W non-inductive),Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal,1,,NEW,"Q1 (HB-A) RC snubber resistor (~0.6-1.4W @30kHz, >=3W non-inductive)"
-R40,4.7R/5W,KOA SPR5C 4.7R / Ohmite OX47GKE (>=3W non-inductive),Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal,1,,NEW,"Q2 (HB-B) RC snubber resistor (~0.6-1.4W @30kHz, >=3W non-inductive)"
+R37,1.0R/2W,Vishay PR02000201008JR500,Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,1,,NEW,HB-A damped bus decoupling resistor (PR02 1.0R 2W)
+R38,1.0R/2W,Vishay PR02000201008JR500,Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,1,,NEW,HB-B damped bus decoupling resistor (PR02 1.0R 2W)
+R39,4.7R/3W,Vishay PR03000204708JAC00,Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal,1,,NEW,Q1 (HB-A) RC snubber resistor (PR03 4.7R 3W non-inductive)
+R40,4.7R/3W,Vishay PR03000204708JAC00,Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal,1,,NEW,Q2 (HB-B) RC snubber resistor (PR03 4.7R 3W non-inductive)
 R41,6.8k,RC1206FR-076K8L,Resistor_SMD:R_1206_3216Metric,1,,NEW,TL431 bias (1.54mA @ 13.5V min 15V rail)
 R42,49.9k,ERJ-8ENF4992V,Resistor_SMD:R_1206_3216Metric,1,,NEW,Vb divider upper #1 (1%)
 R43,49.9k,ERJ-8ENF4992V,Resistor_SMD:R_1206_3216Metric,1,,NEW,Vb divider upper #2 (1%)
@@ -140,4 +140,4 @@ U9,74HCT00D,"74HCT00D,653",Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,,NEW,Gate 1 in
 U10,74HCT08D,"74HCT08D,653",Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,,NEW,"Gates PWM_A, PWM_B, EN_G with EN_OK BEFORE U7 (~210ns active OC shutoff)"
 U11,TL431AIDBZR,TL431AIDBZR,Package_TO_SOT_SMD:SOT-23,1,,NEW,"2.50V precision shunt ref (DBZ: 1=REF, 2=K, 3=A; 0pF cap=stable)"
 U12,LM2903B,LM2903BDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,1,,NEW,"Dual comparator: Ch1=Vb vs Va+5.7V, Ch2=open-Va interlock (<14.7V=OFF)"
-U13,1EDN8511B,1EDN8511BXTSA1,Package_TO_SOT_SMD:SOT-23-6,1,,NEW,"HV-side low-side gate driver for Q5 (8V UVLO, 4A src / 8A snk)"
+U13,1EDN8511B,1EDN8511BXUSA1,Package_TO_SOT_SMD:SOT-23-6,1,,NEW,"HV-side low-side gate driver for Q5 (8V UVLO, 4A src / 8A snk)"

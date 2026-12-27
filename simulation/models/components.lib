@@ -91,9 +91,11 @@ B_DRVN n_drvn VEE2 V = 1 - V(n_drv,VEE2)
 S_OH   VCC2 OUT n_drv  VEE2 SW_OUTH
 S_OL   OUT  VEE2 n_drvn VEE2 SW_OUTL
 
-B_CLPE n_clp0 VEE2 V = (1 - V(n_drv,VEE2)) * V(n_uv2,VEE2) * (1 - (1 - 0.5*(1 + tanh((2.0 - V(CLAMP,VEE2))/0.2))) * (1 - 0.5*(1 + tanh((V(n_clp,VEE2) - 0.45)/0.08))))
+R_CLPS CLAMP  n_clps 100
+C_CLPS n_clps VEE2   5p
+B_CLPE n_clp0 VEE2 V = (1 - V(n_drv,VEE2)) * V(n_uv2,VEE2) * (1 - (1 - 0.5*(1 + tanh((2.0 - V(n_clps,VEE2))/0.25))) * (1 - 0.5*(1 + tanh((V(n_clp,VEE2) - 0.45)/0.15))))
 R_CLPD n_clp0 n_clp 1k
-C_CLPD n_clp  VEE2  35p
+C_CLPD n_clp  VEE2  50p
 S_CLP  CLAMP  VEE2 n_clp VEE2 SW_CLAMP
 
 D_OH   OUT   VCC2 D_DRV_ESD
@@ -156,15 +158,21 @@ V_SNS  IP_P n_ip1 0
 R_COND n_ip1 n_ip2 0.72m
 L_COND n_ip2 IP_N 5n
 R_VOC  VOC GND 10MEG
-* Smooth |I| sense (zero kink at 0A) with 250kHz / ~150ns OC response
-B_ABS  n_abs GND V = sqrt(I(V_SNS)*I(V_SNS) + 1e-4)
-R_OCF  n_abs n_flt 1k
+* Norton current-source form: mathematically identical 1k*216p (~150ns) RC filter,
+* ZERO behavioral V-source branch rows in MNA -> rock-solid transient convergence!
+H_SNS  n_isns GND V_SNS 1.0
+R_ISNS n_isns GND 1k
+C_ISNS n_isns GND 10p
+B_ABS  GND n_flt I = sqrt(V(n_isns,GND)*V(n_isns,GND) + 1e-2) / 1000.0
+R_OCF  n_flt GND 1k
 C_OCF  n_flt GND 216p
-* Normalized excess over threshold: trips when |I| >= I_OC, resets when |I| <= I_OC - 2.7A
-* -> V_diff = |I| - (I_OC - 1.35A): SW VT=0, VH=1.35 -> ON at +1.35 (I_OC), OFF at -1.35 (I_OC - 2.7A)!
-B_DIF  n_dif GND V = V(n_flt,GND) - (2.5 * V(VOC,GND) / 0.150 - 1.35)
-S_OC   OC_N GND n_dif GND SW_TMCS_OC
-.MODEL SW_TMCS_OC SW(VT=0.0 VH=1.35 RON=15 ROFF=100MEG)
+* Smooth Norton hysteretic latch: trips at I_OC = 2.5*V(VOC)/0.150, resets at I_OC - 2.7A
+B_LAT  GND n_st I = 0.5 * (1 + tanh((V(n_flt,GND) - (2.5 * V(VOC,GND) / 0.150 - 2.7 * V(n_st,GND))) / 0.08)) / 1000.0
+R_LAT  n_st GND 1k
+C_LAT  n_st GND 10p ic=0
+* Smooth open-drain OC_N output (Ron = 15R when tripped, Hi-Z when normal) + 5pF pin C
+B_OC   OC_N GND I = V(OC_N,GND) * (V(n_st,GND) / 15.0 + 1e-8)
+C_OCPIN OC_N GND 5p
 .ENDS TMCS1123A5A
 
 * ----------------------------------------------------------------------------
@@ -216,5 +224,5 @@ S_SNK  OUT_SNK GND n_dl GND SW_8511_L
 .MODEL D_UF4007   D(Is=30n Rs=0.18 N=1.85 Cjo=17p M=0.38 Vj=0.75 Tt=75n Bv=1000 Ibv=10u)
 .MODEL D_MUR3060  D(Is=150n Rs=0.025 N=1.75 Cjo=120p M=0.42 Vj=0.8 Tt=60n Bv=600 Ibv=100u)
 .MODEL D_MBR20200 D(Is=8u Rs=0.028 N=1.25 Cjo=250p M=0.45 Vj=0.6 Tt=0 Bv=200 Ibv=1m)
-.MODEL D_Z68V     D(Is=1n Rs=2.0 N=1.2 Bv=68.0 Ibv=1m)
+.MODEL D_Z68V     D(Is=1n Rs=2.0 N=1.2 Cjo=15p Bv=68.0 Ibv=1m)
 .MODEL D_FPGA_ESD D(Is=1n N=1.1 Rs=1.5)

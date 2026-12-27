@@ -399,10 +399,11 @@ def build_rev4():
     FP_FUSE   = "Fuse:Fuseholder_Clip-6.3x32mm_Littelfuse_102_122_Inline_P34.21x7.62mm_D1.98mm_Horizontal"
     FP_EL18   = "Capacitor_THT:CP_Radial_D18.0mm_P7.50mm"
     FP_EL8    = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
-    FP_FILM10 = "Capacitor_THT:C_Rect_L13.0mm_W4.0mm_P10.00mm_FKS3_FKP3_MKS4"
-    FP_FILM15 = "Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3"
-    FP_R3W    = "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal"
-    FP_R2W    = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
+    FP_FILM10   = "Capacitor_THT:C_Rect_L13.0mm_W4.0mm_P10.00mm_FKS3_FKP3_MKS4"
+    FP_FILM15W6 = "Capacitor_THT:C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3"
+    FP_FILM15W5 = "Capacitor_THT:C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3"
+    FP_R3W      = "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal"
+    FP_R2W      = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
     FP_MH     = "MountingHole:MountingHole_3.2mm_M3"
 
     # =========================================================================
@@ -440,13 +441,13 @@ def build_rev4():
     s.label("EN_N_IN", j6_2[0] + 7.62, j6_2[1] - 2.54)
     s.add_text(17.78, 92.71, "J6: NC thermal switch in SERIES with ~EN (fit link if unused).\nHot / broken wire / unplugged = STOP. External 100V PSU/contactor\ntrip STILL REQUIRED (J6 cannot stop a shorted Q5!).", size=0.90)
 
-    # TVS row (D1 fitted +5V, D2-D4 DNP per Item 8, D5 SMAJ3.3A fitted on FAULT_OUT)
+    # TVS row (D1 fitted +5V; D2-D5 DNP — D5 SMAJ3.3A leakage loads 10k/15k FAULT divider)
     tvs_cfg = [
         ("D1", "SMAJ5.0A", "+5V",       False, "SMAJ5.0A", "Logic +5V rail ESD/surge clamp"),
         ("D2", "SMAJ5.0A", "PWM_A_IN",  True,  "SMAJ5.0A", "DNP per Rev 4 review"),
         ("D3", "SMAJ5.0A", "PWM_B_IN",  True,  "SMAJ5.0A", "DNP per Rev 4 review"),
         ("D4", "SMAJ5.0A", "EN_N_IN",   True,  "SMAJ5.0A", "DNP per Rev 4 review"),
-        ("D5", "SMAJ3.3A", "FAULT_OUT", False, "SMAJ3.3A", "3.3V FPGA FAULT output ESD clamp"),
+        ("D5", "SMAJ3.3A", "FAULT_OUT", True,  "SMAJ3.3A", "DNP (SMAJ3.3A leakage loads 10k/15k FAULT divider)"),
     ]
     for i, (ref, val, net, is_dnp, mpn, note) in enumerate(tvs_cfg):
         tx = 48.26 + i * 15.24
@@ -764,8 +765,8 @@ def build_rev4():
 
     for i, (rref, cref, hb) in enumerate([("R37", "C36", "HB-A"), ("R38", "C37", "HB-B")]):
         bx = 104.14 + i * 20.32
-        s.sym(rref, "1.0R/2W", "Device:R", bx, 228.60, rot=0, fp=FP_R2W, mpn="PR02 1.0R 2W non-inductive", status="NEW", notes=f"{hb} damped bus decoupling resistor")
-        s.sym(cref, "0.47uF/250V", "Device:C", bx, 243.84, rot=0, fp=FP_FILM15, mpn="WIMA MKP4/MKS4 0.47uF 250V P15", status="NEW", notes=f"{hb} damped bus decoupling film cap")
+        s.sym(rref, "1.0R/2W", "Device:R", bx, 228.60, rot=0, fp=FP_R2W, mpn="Vishay PR02000201008JR500", status="NEW", notes=f"{hb} damped bus decoupling resistor (PR02 1.0R 2W)")
+        s.sym(cref, "0.47uF/250V", "Device:C", bx, 243.84, rot=0, fp=FP_FILM15W6, mpn="WIMA MKS4F034704C00KSSD", status="NEW", notes=f"{hb} damped bus decoupling film cap (WIMA MKS4 0.47uF 250V P15)")
         p1 = s.pin(rref, "1"); s.wire(p1[0], p1[1], p1[0], p1[1] - 2.54); s.label("HV_100V", p1[0], p1[1] - 2.54)
         s.wire(*s.pin(rref, "2"), *s.pin(cref, "1"))
         s.connect_pwr(*s.pin(cref, "2"), "GNDPWR", 2.54)
@@ -815,13 +816,13 @@ def build_rev4():
         else:
             s.stub_label(*s.pin(qref, "3"), 3.81, 0, sn)
 
-    # Per-HB Switch Snubbers (4.7R >=3W + 4.7nF >=630V across Q1 & Q2)
+    # Per-HB Switch Snubbers (4.7R 3W + 4.7nF 630V across Q1 & Q2)
     for rref, cref, sx, sw_n, hb in [
         ("R39", "C38", 181.61, "M_PLUS_BRG", "Q1 (HB-A)"),
         ("R40", "C39", 227.33, "M_MINUS",    "Q2 (HB-B)"),
     ]:
-        s.sym(rref, "4.7R/5W", "Device:R", sx, 208.28, rot=0, fp=FP_R3W, ref_off=(-2.8, -1.2), val_off=(-2.8, 1.4), just="right", mpn="KOA SPR5C 4.7R / Ohmite OX47GKE (>=3W non-inductive)", status="NEW", notes=f"{hb} RC snubber resistor (~0.6-1.4W @30kHz, >=3W non-inductive)")
-        s.sym(cref, "4.7nF/630V", "Device:C", sx, 223.52, rot=0, fp=FP_FILM15, ref_off=(-2.8, -1.2), val_off=(-2.8, 1.4), just="right", mpn="WIMA FKP2/MKP4 4.7nF 630V (or C0G 630V)", status="NEW", notes=f"{hb} RC snubber cap (>=630V film/C0G)")
+        s.sym(rref, "4.7R/3W", "Device:R", sx, 208.28, rot=0, fp=FP_R3W, ref_off=(-2.8, -1.2), val_off=(-2.8, 1.4), just="right", mpn="Vishay PR03000204708JAC00", status="NEW", notes=f"{hb} RC snubber resistor (PR03 4.7R 3W non-inductive)")
+        s.sym(cref, "4.7nF/630V", "Device:C", sx, 223.52, rot=0, fp=FP_FILM15W5, ref_off=(-2.8, -1.2), val_off=(-2.8, 1.4), just="right", mpn="WIMA FKP1J014704B00KSSD", status="NEW", notes=f"{hb} RC snubber pulse film cap (WIMA FKP1 4.7nF 630V P15)")
         p1 = s.pin(rref, "1"); s.wire(p1[0], p1[1], p1[0], p1[1] - 2.54); s.label("HV_100V", p1[0], p1[1] - 2.54)
         s.wire(*s.pin(rref, "2"), *s.pin(cref, "1"))
         p2 = s.pin(cref, "2"); s.wire(p2[0], p2[1], p2[0], p2[1] + 2.54); s.label(sw_n, p2[0], p2[1] + 2.54)
@@ -940,7 +941,7 @@ def build_rev4():
     # Middle-Right: U13 (1EDN8511B) + R55/R56/R57 cleanly separated from decoupling caps!
     s.sym("U13", "1EDN8511B", "HV_Spindle_Local:1EDN8511B", 381.00, 219.71, rot=0,
           fp=FP_SOT236, ref_off=(0.0, -7.2), val_off=(0.0, 7.2),
-          mpn="1EDN8511BXTSA1", status="NEW", notes="HV-side low-side gate driver for Q5 (8V UVLO, 4A src / 8A snk)")
+          mpn="1EDN8511BXUSA1", status="NEW", notes="HV-side low-side gate driver for Q5 (8V UVLO, 4A src / 8A snk)")
     s.connect_pwr(*s.pin("U13", "1"), "+15V", -1.27)
     s.stub_label(*s.pin("U13", "6"), -2.54, 0, "DRV5_IN")
     p5 = s.pin("U13", "5"); p4 = s.pin("U13", "4")
@@ -991,7 +992,7 @@ def build_rev4():
         '\t\t(rev "4.0")\n'
         '\t\t(comment 1 "TMCS1123A5A 10A/5A OC | 74HCT00+74HCT08 pre-U7")\n'
         '\t\t(comment 2 "HV Brake: LM2903B+TL431+1EDN8511B | D20 MBR20200CT")\n'
-        '\t\t(comment 3 "33R Gate + 4.7R/4.7nF + 0.47uF/1R | D2-D4,C32 DNP")\n'
+        '\t\t(comment 3 "33R Gate + 4.7R/4.7nF + 0.47uF/1R | D2-D5,C32 DNP")\n'
         '\t)\n'
     )
     footer = (

@@ -181,14 +181,14 @@ XU11  tl_k  0        TL431_2V5
 R42   vb_bus   vb_mid  49.9k
 R43   vb_mid   vb_sns  49.9k
 R44   vb_sns   0       4.12k
-C42   vb_sns   0       470p ic=3.950
+C42   vb_sns   0       470p ic=3.949
 R52   brk_cmd  vb_sns  1.0MEG
 
-R45   hv_va    va_mid  99.8k
+R45   hv_va    va_mid  49.9k
 R46   va_mid   va_ref  49.9k
 R47   vref_2v5 va_ref  49.9k
 R48   va_ref   0       5.23k
-C43   va_ref   0       100p ic=4.757
+C43   va_ref   0       100p ic=4.755
 
 R49   vref_2v5 v_floor 18.0k
 R50   v_floor  0       10.0k

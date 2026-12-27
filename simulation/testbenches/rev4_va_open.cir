@@ -176,7 +176,7 @@ XU11  tl_k  0        TL431_2V5
 R42   vb_bus   vb_mid  49.9k
 R43   vb_mid   vb_sns  49.9k
 R44   vb_sns   0       4.12k
-C42   vb_sns   0       470p ic=3.950
+C42   vb_sns   0       470p ic=3.949
 R52   brk_cmd  vb_sns  1.0MEG
 
 R45   hv_va    va_mid  100MEG
@@ -210,5 +210,5 @@ D19A   brk_sw vb_bus D_MBR20200
 D19B   brk_sw vb_bus D_MBR20200
 
 .options reltol=3e-3 abstol=1e-9 vntol=1e-4 trtol=7 itl4=120 cshunt=1e-13 method=gear
-.tran 50n 6.0m 0 150n uic
+.tran 50n 12.0m 0 150n uic
 .end
