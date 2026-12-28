@@ -1,6 +1,6 @@
 # HV-HB100-10A-R4 — 24–100 V / 10 A Galvanically Isolated H-Bridge CNC Spindle Driver (Rev 4.0)
 
-> **Status:** Rev 4.0 **Schematic, BOM & SPICE Verification Complete** (PCB layout pending review; `HV_HBridge_Spindle_Driver.kicad_pcb` still holds the Rev 3 baseline until Rev 4 layout begins).
+> **Status:** Rev 4.0 **Schematic, BOM, SPICE and PCB layout complete** (`HV_HBridge_Spindle_Driver.kicad_pcb` is now the Rev 4 board; not yet built or tested in hardware).
 > **Schematic PDF:** [fab/HV_HBridge_Spindle_Driver_Schematic_Rev4.pdf](fab/HV_HBridge_Spindle_Driver_Schematic_Rev4.pdf) · **BOM CSV:** [fab/HV_HBridge_Spindle_Driver_BOM_Rev4.csv](fab/HV_HBridge_Spindle_Driver_BOM_Rev4.csv) · **SPICE Report:** [simulation/results/report_rev4.md](simulation/results/report_rev4.md)
 
 ---
@@ -32,7 +32,7 @@
 | **Snubber Resistor Dissipation (`30 kHz`)** | `R39/R40`: **`0.54–0.61 W`** (`PR03 3 W`) | `1.41 W` hard-switched `CV²f` ceiling; `R37/R38 (PR02 2 W)`: `0.08–0.10 W` |
 | **Motor Cable Capacitance Limit** | **Clean up to `5 nF`** (`+2.5 nF` shield, ~15–20 m) | `≥ 10 nF` cables false-trip `OC_n`; fit external `10–22 µH` output choke |
 | **Galvanic Isolation** | **5.7 kVrms** (`U1–U4`), **5 kVrms** (`U8`) | Target `≥ 8 mm` copper-free PCB barrier in Rev 4 layout (`U8` pad-to-pad gap is `8.1 mm`) |
-| **Target Rev 4 PCB Stackup** | **100 × 100 × 1.6 mm**, 2-layer **2 oz Cu** (JLCPCB) | High-current paths `≥ 5 mm` / dual-layer stitched; short `Q1→Q3` path; non-PTH DIY via links |
+| **Rev 4 PCB** | **140 × 100 × 1.6 mm**, 2-layer **2 oz Cu** (JLCPCB) | Plated vias required (not for home etching); logic-to-power gap `8.1 mm` minimum; D20 on left edge, `Q1–Q5` on bottom edge for heatsinks |
 
 ---
 

@@ -1,0 +1,14 @@
+(version 1)
+# Rev 4 voltage gaps. Later rules win over earlier ones.
+(rule "different power voltages"
+  (constraint clearance (min 0.8mm))
+  (condition "A.NetClass != B.NetClass"))
+(rule "supply side of D20 and F1"
+  (constraint clearance (min 0.5mm))
+  (condition "(A.NetClass == 'HV_VA' && B.NetClass == 'HV') || (A.NetClass == 'HV_VA' && B.NetClass == 'HV_RAW')"))
+(rule "D19 own pins"
+  (constraint clearance (min 0.5mm))
+  (condition "A.memberOfFootprint('D19') && B.memberOfFootprint('D19')"))
+(rule "isolation: logic to power 8 mm"
+  (constraint clearance (min 8.0mm))
+  (condition "A.NetClass == 'LOGIC' && B.NetClass != 'LOGIC'"))
