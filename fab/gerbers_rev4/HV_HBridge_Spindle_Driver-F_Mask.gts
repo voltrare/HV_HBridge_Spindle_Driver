@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.8*%
-%TF.CreationDate,2026-12-28T13:42:59+08:00*%
+%TF.CreationDate,2026-12-28T13:46:33+08:00*%
 %TF.ProjectId,HV_HBridge_Spindle_Driver,48565f48-4272-4696-9467-655f5370696e,4.0*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Soldermask,Top*%
 %TF.FilePolarity,Negative*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.8) date 2026-12-28 13:42:59*
+G04 Created by KiCad (PCBNEW 10.0.8) date 2026-12-28 13:46:33*
 %MOMM*%
 %LPD*%
 G01*
