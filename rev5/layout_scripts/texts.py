@@ -1,0 +1,10 @@
+text('+100V',13.45,75.84,1.0,90);text('0V',13.45,80.9,1.0,90);text('+15V',13.45,86.0,1.0,90);text('SUPPLY IN',5.0,71.9,1.0)
+text('D20',19.6,80.9,1.1);text('MOTOR OUT',86.7,44.7,1.0);text('M+',78.2,58.96,1.0,90);text('EMPTY',78.2,53.9,.9,90);text('M-',78.2,48.8,1.0,90)
+text('BRAKE BOARD OUT',85.6,63.1,.85);text('NOT FOR SUPPLY',75.8,72.2,1.0,90);text('+100V',78.2,77.4,1.0,90);text('0V',78.2,72.3,1.0,90);text('+15V',78.2,67.2,1.0,90)
+text('+5V',76.8,8.5,1.0);text('GND',81.6,8.5,1.0)
+for i,n in enumerate(('AH','AL','BH','BL','G','-')):text(n,34.4+2.54*i,.95,.8)
+for i,n in enumerate(('HB','OC','RDY','-','G','-')):text(n,34.4+2.54*i,11.5,.8)
+for q,x in(('Q2',6.2),('Q4',22.6),('Q1',39.0),('Q3',55.4)):text(q,x+8.2,46.6,1.1)
+text('ISOLATION GAP',18.9,25.0,.8,90);text('ISOLATION GAP',51.9,25.0,.8,90)
+text('HV H-BRIDGE DRIVER  REV 5',61.5,92.9,1.0);text('8A FUSE IN THE +100V WIRE',61.5,94.8,.8)
+text('DANGER 100V',70.6,64.0,1.1);text('SCREW HOLES: MOSFETS UNDER BOARD',38.0,71.0,.0001) if 0 else None

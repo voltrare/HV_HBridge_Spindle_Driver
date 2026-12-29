@@ -1,0 +1,17 @@
+(version 1)
+# Rev 5 voltage gaps. Later rules win over earlier ones.
+(rule "different power voltages"
+  (constraint clearance (min 0.8mm))
+  (condition "A.NetClass != B.NetClass"))
+(rule "small voltage between them"
+  (constraint clearance (min 0.5mm))
+  (condition "(A.NetClass == 'BL_1' && B.NetClass == 'BL_2') || (A.NetClass == 'BL_1' && B.NetClass == 'HV') || (A.NetClass == 'BL_2' && B.NetClass == 'BL_3') || (A.NetClass == 'BL_3' && B.NetClass == 'PWR_LV') || (A.NetClass == 'HV' && B.NetClass == 'HV_IN') || (A.NetClass == 'HV' && B.NetClass == 'OV_1')"))
+(rule "unused power pins"
+  (constraint clearance (min 0.5mm))
+  (condition "A.NetClass == 'NCP' || B.NetClass == 'NCP'"))
+(rule "pins of D20"
+  (constraint clearance (min 0.5mm))
+  (condition "A.memberOfFootprint('D20') && B.memberOfFootprint('D20')"))
+(rule "isolation: FPGA side to power side 8 mm"
+  (constraint clearance (min 8.0mm))
+  (condition "A.NetClass == 'LOGIC' && B.NetClass != 'LOGIC'"))

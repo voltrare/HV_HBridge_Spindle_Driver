@@ -40,16 +40,16 @@ driver_board,D11,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"U8 trip
 driver_board,D12,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"heartbeat pump, band to HB_2"
 driver_board,D13,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"heartbeat pump, band to HB_3"
 driver_board,D14,LED red,"red LED 1206, bright at 2 mA",LED_SMD:LED_1206_3216Metric,BUY,Taobao,"glows while the bus is still charged, cathode to GNDPWR"
-driver_board,D20,MBR20200CT,MBR20200CT,Package_TO_SOT_THT:TO-220F-3_Horizontal_TabUp,OWNED,,"lets energy out of the supply, never back. Flat under the board edge, screwed to the chassis"
+driver_board,D20,MBR20200CT,MBR20200CT,HV_Spindle_Local:TO-220F-3_Flat_Under_Board,OWNED,,"lets energy out of the supply, never back. Flat under the board edge, screwed to the chassis"
 driver_board,J1,FPGA (PMOD),"2x6 pin header 2.54 mm, male, straight",HV_Spindle_Local:PMOD_2x06_P2.54mm_Male_Vertical,BUY,Taobao,"Pmod numbering: 1 AH, 2 AL, 3 BH, 4 BL, 7 HB, 8 OC_N, 9 READY, 5 and 11 GND, 6 and 12 (3.3 V of the FPGA board) and 10 not used"
 driver_board,J2,"SUPPLY: +100V, 0V, +15V",screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,Taobao,"1 +100 V through an inline 8 A fuse, 2 GNDPWR, 3 +15V isolated supply"
 driver_board,J3,"MOTOR: M+, empty, M-",screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,Taobao,"motor wires on pins 1 and 3, middle pin stays empty"
 driver_board,J4,BRAKE BOARD (optional),screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,not needed now,"leave empty. Only for a motor with low resistance, with the separate brake board"
 driver_board,J5,5V IN,JST XH 2-pin header B2B-XH-A,Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,BUY,Taobao,"5 V for the logic side, less than 100 mA, from the FPGA board or a USB charger"
-driver_board,Q1,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
-driver_board,Q2,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
-driver_board,Q3,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
-driver_board,Q4,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q1,IPW60R018CFD7,IPW60R018CFD7XKSA1,HV_Spindle_Local:TO-247-3_Flat_Under_Board,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q2,IPW60R018CFD7,IPW60R018CFD7XKSA1,HV_Spindle_Local:TO-247-3_Flat_Under_Board,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q3,IPW60R018CFD7,IPW60R018CFD7XKSA1,HV_Spindle_Local:TO-247-3_Flat_Under_Board,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q4,IPW60R018CFD7,IPW60R018CFD7XKSA1,HV_Spindle_Local:TO-247-3_Flat_Under_Board,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
 driver_board,R1,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round and when U8 trips
 driver_board,R2,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round
 driver_board,R3,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round and when U8 trips
