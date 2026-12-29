@@ -64,7 +64,7 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 | KiCad ERC and DRC, schematic against PCB | 0 errors, 0 unconnected |
 | FPGA side to power side copper | 8.1 mm |
 | Switching loop, estimated from the copper | about 8.5 nH |
-| SPICE, 28 motor operations | pass |
+| SPICE, 29 motor operations | pass |
 | SPICE, 9 hardest cases with the loop of the real layout | pass |
 
 Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), Ke 0.0628 V s/rad. The 1.8 mH and the rotor inertia of 1e-4 kg m2 are guesses.
@@ -83,6 +83,7 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 3. Screw the MOSFETs to the chassis first, then solder their legs.
 4. Cut the legs of the top parts short. The MOSFETs sit right below them.
 5. First power-on at low voltage with a current limit.
+6. After switching off, wait at least one minute before touching the board. The capacitors fall below 60 V after about 20 s and below 30 V after about 46 s (SPICE). The red LED D14 shows that they are still charged, but check with a meter.
 
 ## History
 

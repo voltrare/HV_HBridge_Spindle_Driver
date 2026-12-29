@@ -1,0 +1,19 @@
+short_gnd_3.5 | i -16.0..4.3 end -14.6 A | rpm 11252 -> 11220 | bus 97.2..101.1 V, at bridge 155 V | trips 16 | both on 0/0 ns | lift 0.1 0.4 0.0 0.0 V | gates max 14.8 0.1 14.6 15.6 end -0.0 -0.0 0.0 -0.0 | READY 2.65..end 2.68 | supply 0.8 A | in 82 W out 36 W 15V 0.42 W | 39920 pts 9 s
+    Q 139V 109V 181V 101V | C20-23 155V 114V 155V 114V | D20 -0V 0.31W | R29 R30 0.63 0.01 W
+short_100V_3.5 | i -1.4..5.1 end -0.2 A | rpm 11252 -> 11254 | bus 95.1..101.2 V, at bridge 160 V | trips 13 | both on 0/0 ns | lift 0.4 0.4 0.4 0.0 V | gates max 14.1 0.4 14.6 15.4 end 0.0 0.0 -0.0 -0.0 | READY 2.65..end 2.68 | supply 0.9 A | in 93 W out 56 W 15V 0.23 W | 41897 pts 10 s
+    Q 143V 175V 174V 101V | C20-23 155V 160V 155V 160V | D20 -0V 0.36W | R29 R30 0.53 0.03 W
+short_wires_2.0 | i -23.8..3.8 end -20.3 A | rpm 12621 -> 12579 | bus 97.4..102.1 V, at bridge 171 V | trips 29 | both on 0/0 ns | lift 0.4 0.4 0.1 0.0 V | gates max 14.3 0.2 14.6 15.4 end -0.0 0.0 0.0 -0.0 | READY 2.65..end 2.68 | supply 0.6 A | in 59 W out 25 W 15V 0.22 W | 53178 pts 14 s
+    Q 138V 110V 202V 169V | C20-23 171V 156V 171V 156V | D20 -0V 0.21W | R29 R30 1.91 1.75 W
+full_load_2.0 | i 2.8..7.4 end 5.3 A | rpm 12605 -> 12576 | bus 98.6..100.0 V, at bridge 160 V | trips 0 | both on 0/0 ns | lift 0.0 0.4 0.0 0.0 V | gates max 14.4 0.0 14.6 15.4 end 13.7 0.0 0.0 14.9 | READY 2.65..end 2.68 | supply 5.0 A | in 475 W out 471 W 15V 0.29 W | 108027 pts 25 s
+    Q 101V 109V 190V 8V | C20-23 160V 115V 160V 115V | D20 -0V 2.27W | R29 R30 0.34 0.00 W
+full_load_3.5 | i 3.0..7.8 end 5.6 A | rpm 11225 -> 11208 | bus 98.6..100.0 V, at bridge 164 V | trips 0 | both on 0/0 ns | lift 0.0 0.4 0.0 0.0 V | gates max 14.4 0.0 14.6 15.4 end 13.7 0.0 0.0 14.9 | READY 2.65..end 2.68 | supply 5.3 A | in 510 W out 506 W 15V 0.28 W | 107966 pts 26 s
+    Q 101V 109V 194V 8V | C20-23 164V 116V 164V 116V | D20 -0V 2.47W | R29 R30 0.35 0.00 W
+brake_pulses_3.5 | i -16.3..0.2 end 0.0 A | rpm 14943 -> 14333 | bus 99.6..142.9 V, at bridge 177 V | trips 7 | both on 0/0 ns | lift 0.4 0.0 0.0 0.0 V | gates max 0.4 0.1 15.0 15.0 end 0.0 0.0 0.0 0.0 | READY 0.04..end 0.47 | supply 0.1 A | in 0 W out -112 W 15V 0.08 W | 255876 pts 40 s
+    Q 185V 150V 144V 102V | C20-23 177V 150V 177V 150V | D20 43V 0.00W | R29 R30 0.01 0.00 W
+stop_from_top_2.0 | i -42.6..1.7 end -14.3 A | rpm 14133 -> 4428 | bus 98.8..100.0 V, at bridge 136 V | trips 1 | both on 0/0 ns | lift 0.4 0.2 0.0 0.0 V | gates max 14.1 0.0 14.9 15.3 end 0.0 0.0 14.9 14.9 | READY 2.65..end 2.68 | supply 0.2 A | in 1 W out -29 W 15V 0.17 W | 324454 pts 50 s
+    Q 133V 106V 146V 4V | C20-23 136V 109V 136V 109V | D20 -0V 0.00W | R29 R30 0.00 0.00 W
+rev_real_3.5 | i -11.2..3.5 end 0.0 A | rpm 12003 -> 11382 | bus 98.4..143.5 V, at bridge 256 V | trips 195 | both on 0/0 ns | lift 0.4 0.4 0.0 0.5 V | gates max 14.1 15.6 15.5 15.4 end 0.0 0.0 0.0 0.0 | READY 0.03..end 1.31 | supply 0.5 A | in 1 W out -128 W 15V 0.14 W | 361423 pts 76 s
+    Q 218V 147V 167V 295V | C20-23 220V 256V 220V 256V | D20 44V 0.01W | R29 R30 0.11 0.16 W
+jam_2.0 | i -1.0..9.6 end 0.0 A | rpm 13349 -> 0 | bus 98.0..101.5 V, at bridge 194 V | trips 383 | both on 0/0 ns | lift 0.4 0.4 0.4 0.0 V | gates max 15.4 0.4 14.7 15.5 end 0.0 -0.0 -0.0 0.0 | READY 2.65..end 2.68 | supply 2.9 A | in 69 W out 57 W 15V 0.25 W | 918685 pts 168 s
+    Q 133V 198V 238V 103V | C20-23 194V 185V 194V 185V | D20 1V 0.27W | R29 R30 0.29 0.12 W
+ALL DONE

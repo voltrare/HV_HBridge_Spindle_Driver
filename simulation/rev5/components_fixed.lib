@@ -1,0 +1,229 @@
+* ============================================================================
+* Datasheet-Calibrated SPICE Models — 100V/10A H-Bridge CNC Spindle Driver (Rev 4)
+* Engine: KiCad 10 bundled ngspice-46 (native VDMOS + D_COSS_SJ + VSWITCH)
+*
+* Rev 4 upgrades:
+*   - IPW60R018CFD7: calibrated superjunction Coss (D_COSS_SJ: Qoss~1355nC @100V,
+*     1437nC @400V, Eoss~33uJ, Coss(400V)~226pF, Vgs(th)=4.0V, Rds(on)=18mR)
+*   - 1ED3122MU12H: added 30ns datasheet input glitch filter (still 90ns total tPD)
+*   - 74HCT245_CH: fixed missing unity buffer after R_TPD so Rout = 25R (not 1025R!)
+*   - Added: 74HCT_NAND, 74HCT_AND, TMCS1123A5A, LM2903B_CH, TL431_2V5, 1EDN8511B, D_Z68V
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* 1. Infineon IPW60R018CFD7XKSA1 (600V 18mOhm 251nC CoolMOS CFD7, TO-247-3)
+*    Pin order matches TO-247-3: 1=G, 2=D, 3=S
+*    Datasheet (Rev 2.0): Rds(on)=18m max, Vgs(th)=4.0V typ, Rg=2.1R,
+*      Ciss=9.9nF, Qg=251nC, Coss(400V)=196pF, Co(tr)=3730pF (Qoss=1492nC),
+*      Co(er)=361pF (Eoss=28.8uJ), fast CFD7 body diode
+* ----------------------------------------------------------------------------
+.SUBCKT IPW60R018CFD7 G D S
+LG  G  Gi 4n
+RLG G  Gi 50
+LD  D  Di 3n
+RLD D  Di 20
+LS  S  Si 5n
+RLS S  Si 20
+M1  Di Gi Si M_IPW60R018CFD7
+* Native superjunction depletion capacitance matching CoolMOS CFD7 Coss cliff
+D_SJ   Si Di D_COSS_SJ
+C_OHI  Di Si 165p
+* High-voltage avalanche clamp (~620V)
+D_AV   Si Di D_AV620
+.MODEL M_IPW60R018CFD7 VDMOS(
++ Rg=2.1 Vto=4.0 Rd=9.5m Rs=8.0m Kp=110 Lambda=0.005
++ Cgdmax=4.2n Cgdmin=35p A=0.18 Cgs=9.5n
++ Cjo=30p M=0.5 Vj=0.8 Is=10n N=1.15 Rb=15m Tt=35n ksubthres=0.1)
+.MODEL D_COSS_SJ D(Is=1e-24 Cjo=205n Vj=16.0 M=3.5 Rs=0.25 Fc=0.5)
+.MODEL D_AV620   D(Is=1e-18 Rs=0.5 Cjo=5p Bv=620 Ibv=1m)
+.ENDS IPW60R018CFD7
+
+* ----------------------------------------------------------------------------
+* 2. Infineon 1ED3122MU12HXUMA1 (5.7kVrms Isolated Gate Driver, PG-DSO-8)
+*    Exact 8-pin order: VCC1 INP INN GND1 VEE2 CLAMP OUT VCC2
+*    Datasheet (v2.1): VIN,H=2.5V, VIN,L=1.1V, 30ns input glitch filter,
+*      tPDON=tPDOFF=90ns, RDSON,H=0.55R, RDSON,L=0.45R, Active Miller Clamp,
+*      UVLO1=3.1/2.5V, UVLO2=10.0/8.0V, IQ2=2.0mA
+* ----------------------------------------------------------------------------
+.SUBCKT 1ED3122MU12H VCC1 INP INN GND1 VEE2 CLAMP OUT VCC2
+R_IQ1  VCC1 GND1 5k
+R_INPD INP  GND1 75k
+R_INPU VCC1 INN  75k
+
+R_IP1  p_one GND1 1k
+V_P1   p_one GND1 1.0
+S_INP  p_one n_inp INP GND1 SW_IN_SCHMITT
+R_IP2  n_inp GND1 10k
+C_IP2  n_inp GND1 2p
+
+S_INN  p_one n_inn INN GND1 SW_IN_SCHMITT
+R_IN2  n_inn GND1 10k
+C_IN2  n_inn GND1 2p
+
+S_UV1  p_one n_uv1 VCC1 GND1 SW_UVLO1
+R_UV1  n_uv1 GND1 10k
+C_UV1  n_uv1 GND1 2p
+
+B_CMD  n_cmd GND1 V = V(n_inp,GND1) * (1 - V(n_inn,GND1)) * V(n_uv1,GND1)
+
+* 30ns datasheet input glitch filter + 60ns prop delay = 90ns total tPD
+R_FLT  n_cmd n_flt 1k
+C_FLT  n_flt GND1  43p
+B_FSHP n_fshp GND1 V = 0.5 * (1 + tanh((V(n_flt,GND1) - 0.5) / 0.08))
+R_DLY  n_fshp n_dly 1k
+C_DLY  n_dly GND1  86p
+
+R_ISO  GND1 VEE2 10G
+C_ISO  GND1 VEE2 0.5p
+
+B_IQ2  VCC2 VEE2 I = 2.0m * 0.5 * (1 + tanh((V(VCC2,VEE2) - 2.0) / 0.5))
+
+V_S1   s_one VEE2 1.0
+S_UV2  s_one n_uv2 VCC2 VEE2 SW_UVLO2
+R_UV2  n_uv2 VEE2 10k
+C_UV2  n_uv2 VEE2 5p
+
+B_DRV  n_drv0 VEE2 V = 0.5 * (1 + tanh((V(n_dly,GND1) - 0.5) / 0.08)) * V(n_uv2,VEE2)
+R_SLW  n_drv0 n_drv 5
+C_SLW  n_drv  VEE2  1200p
+B_DRVN n_drvn VEE2 V = 1 - V(n_drv,VEE2)
+
+S_OH   VCC2 OUT n_drv  VEE2 SW_OUTH
+S_OL   OUT  VEE2 n_drvn VEE2 SW_OUTL
+
+R_CLPS CLAMP  n_clps 20
+C_CLPS n_clps VEE2   25p
+B_CLPE n_clp0 VEE2 V = (1 - V(n_drv,VEE2)) * V(n_uv2,VEE2) * (1 - (1 - 0.5*(1 + tanh((2.0 - V(n_clps,VEE2))/0.25))) * (1 - 0.5*(1 + tanh((V(n_clp,VEE2) - 0.45)/0.15))))
+R_CLPD n_clp0 n_clp 20
+C_CLPD n_clp  VEE2  2500p
+S_CLP  CLAMP  VEE2 n_clp VEE2 SW_CLAMP
+
+D_OH   OUT   VCC2 D_DRV_ESD
+D_OL   VEE2  OUT  D_DRV_ESD
+D_CH   CLAMP VCC2 D_DRV_ESD
+D_CL   VEE2  CLAMP D_DRV_ESD
+
+.MODEL SW_IN_SCHMITT SW(VT=1.8 VH=0.7 RON=10 ROFF=10MEG)
+.MODEL SW_UVLO1      SW(VT=2.8 VH=0.3 RON=10 ROFF=10MEG)
+.MODEL SW_UVLO2      SW(VT=9.0 VH=1.0 RON=10 ROFF=10MEG)
+.MODEL SW_OUTH       SW(VT=0.55 VH=-0.15 RON=0.55 ROFF=10MEG)
+.MODEL SW_OUTL       SW(VT=0.55 VH=-0.15 RON=0.45 ROFF=10MEG)
+.MODEL SW_CLAMP      SW(VT=0.50 VH=-0.15 RON=0.55 ROFF=10MEG)
+.MODEL D_DRV_ESD     D(Is=1n N=1.2 Rs=0.3)
+.ENDS 1ED3122MU12H
+
+* ----------------------------------------------------------------------------
+* 3. Nexperia 74HCT245D,653 / 74HCT00D / 74HCT08D (TTL inputs, Rout ~ 25-30R)
+* ----------------------------------------------------------------------------
+.SUBCKT 74HCT245_CH A B OE_N VCC GND
+R_IN   A    GND 100MEG
+D_EH   A    VCC D_HCT_ESD
+D_EL   GND  A   D_HCT_ESD
+B_LOG  n_log GND V = V(VCC,GND) * 0.5 * (1 + tanh((V(A,GND) - 1.4) / 0.15))
+R_TPD  n_log n_del 1k
+C_TPD  n_del GND   16p
+* Unity buffer isolates R_TPD(1k) so output impedance is true datasheet 25R!
+B_BUF  n_buf GND V = V(n_del,GND)
+S_OE   n_buf B_int OE_N GND SW_HCT_OE
+R_OUT  B_int B 25
+R_HIZ  B     GND 100MEG
+.MODEL SW_HCT_OE SW(VT=1.4 VH=-0.3 RON=100MEG ROFF=1)
+.MODEL D_HCT_ESD D(Is=1n N=1.1 Rs=2)
+.ENDS 74HCT245_CH
+
+.SUBCKT 74HCT_NAND A B Y VCC GND
+B_N n1 GND V = V(VCC,GND) * (1 - 0.5*(1+tanh((V(A,GND)-1.4)/0.12)) * 0.5*(1+tanh((V(B,GND)-1.4)/0.12)))
+R_D n1 n2 1k
+C_D n2 GND 14p
+B_O n3 GND V = V(VCC,GND) * 0.5*(1+tanh((V(n2,GND)-2.5)/0.25))
+R_O n3 Y 30
+.ENDS 74HCT_NAND
+
+.SUBCKT 74HCT_AND A B Y VCC GND
+B_N n1 GND V = V(VCC,GND) * 0.5*(1+tanh((V(A,GND)-1.4)/0.12)) * 0.5*(1+tanh((V(B,GND)-1.4)/0.12))
+R_D n1 n2 1k
+C_D n2 GND 14p
+B_O n3 GND V = V(VCC,GND) * 0.5*(1+tanh((V(n2,GND)-2.5)/0.25))
+R_O n3 Y 30
+.ENDS 74HCT_AND
+
+* ----------------------------------------------------------------------------
+* 4. TI TMCS1123A5A (150mV/A, 0.72mR conductor, bidirectional OC with 2.7A hys)
+*    Pins: IP_P IP_N OC_N VOC VS GND
+*    I_OC = 2.5 * V(VOC) / 0.150 (0.597V -> 9.94A / 7.24A; 0.299V -> 4.99A / 2.29A)
+*    VOC input impedance 120k per datasheet (loads the R29-R31 divider slightly)
+*    t_OC ~ 150ns (100ns typ + margin)
+* ----------------------------------------------------------------------------
+.SUBCKT TMCS1123A5A IP_P IP_N OC_N VOC VS GND
+V_SNS  IP_P n_ip1 0
+R_COND n_ip1 n_ip2 0.72m
+L_COND n_ip2 IP_N 5n
+R_VOC  VOC GND 120k
+* Norton current-source form: mathematically identical 1k*216p (~150ns) RC filter,
+* ZERO behavioral V-source branch rows in MNA -> rock-solid transient convergence!
+H_SNS  n_isns GND V_SNS 1.0
+R_ISNS n_isns GND 1k
+C_ISNS n_isns GND 10p
+B_ABS  GND n_flt I = sqrt(V(n_isns,GND)*V(n_isns,GND) + 1e-2) / 1000.0
+R_OCF  n_flt GND 1k
+C_OCF  n_flt GND 216p
+* Smooth Norton hysteretic latch: trips at I_OC = 2.5*V(VOC)/0.150, resets at I_OC - 2.7A
+B_LAT  GND n_st I = 0.5 * (1 + tanh((V(n_flt,GND) - (2.5 * V(VOC,GND) / 0.150 - 2.7 * V(n_st,GND))) / 0.08)) / 1000.0
+R_LAT  n_st GND 1k
+C_LAT  n_st GND 10p ic=0
+* Smooth open-drain OC_N output (Ron = 15R when tripped, Hi-Z when normal) + 5pF pin C
+B_OC   OC_N GND I = V(OC_N,GND) * (V(n_st,GND) / 15.0 + 1e-8)
+C_OCPIN OC_N GND 5p
+.ENDS TMCS1123A5A
+
+* ----------------------------------------------------------------------------
+* 5. HV-Side Brake: LM2903B (dual open-drain) + TL431 + 1EDN8511B (8V UVLO)
+* ----------------------------------------------------------------------------
+.SUBCKT LM2903B_CH INP INN OUT VCC GND
+* Open-drain: OUT=LOW when INP < INN; Hi-Z when INP > INN (~0.7us delay)
+B_CMP n1 GND V = 0.5 * (1 + tanh((V(INN,INP)) / 0.004))
+R_D   n1 n2 1k
+C_D   n2 GND 1.0n ic=1
+B_OD  OUT GND I = V(OUT,GND) * (V(n2,GND) / 40.0 + 1e-8)
+.ENDS LM2903B_CH
+
+.SUBCKT TL431_2V5 K A
+* Precision 2.50V shunt regulator (REF tied to K, dynamic impedance ~0.25R above 0.5mA)
+B_SH K A I = 0.5 * (V(K,A) - 2.50 + sqrt((V(K,A) - 2.50)*(V(K,A) - 2.50) + 1e-7)) / 0.25 + V(K,A)*1e-6
+.ENDS TL431_2V5
+
+.SUBCKT 1EDN8511B INP INN OUT_SRC OUT_SNK VDD GND
+* PG-SOT23-6-2: 8V UVLO (ON=8.0V, OFF=7.0V), VIH=2.1V/VIL=1.0V, 4A src / 8A snk, 19ns tPD
+V_1    n_one GND 1.0
+S_INP  n_one n_inp INP GND SW_8511_IN
+R_INP  n_inp GND 10k
+C_INP  n_inp GND 2p
+S_INN  n_one n_inn INN GND SW_8511_IN
+R_INN  n_inn GND 10k
+C_INN  n_inn GND 2p
+S_UV   n_one n_uv VDD GND SW_8511_UV
+R_UV   n_uv  GND 10k
+C_UV   n_uv  GND 2p ic=1
+B_CMD  n_c0  GND V = V(n_inp,GND) * (1 - V(n_inn,GND)) * V(n_uv,GND)
+R_PD   n_c0  n_c1 1k
+C_PD   n_c1  GND 25p
+B_DRV  n_dh  GND V = 0.5 * (1 + tanh((V(n_c1,GND) - 0.5) / 0.10))
+B_DRVN n_dl  GND V = 1 - V(n_dh,GND)
+S_SRC  VDD OUT_SRC n_dh GND SW_8511_H
+S_SNK  OUT_SNK GND n_dl GND SW_8511_L
+.MODEL SW_8511_IN SW(VT=1.55 VH=0.55 RON=10 ROFF=10MEG)
+.MODEL SW_8511_UV SW(VT=7.5  VH=0.5  RON=10 ROFF=10MEG)
+.MODEL SW_8511_H  SW(VT=0.55 VH=-0.15 RON=1.5 ROFF=10MEG)
+.MODEL SW_8511_L  SW(VT=0.55 VH=-0.15 RON=0.7 ROFF=10MEG)
+.ENDS 1EDN8511B
+
+* ----------------------------------------------------------------------------
+* 6. Power & Signal Diodes
+* ----------------------------------------------------------------------------
+.MODEL D_1N4148   D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=4n Bv=100 Ibv=100u)
+.MODEL D_SS24     D(Is=25u Rs=0.075 N=1.08 Cjo=180p M=0.42 Vj=0.45 Tt=0 Bv=45 Ibv=1m)
+.MODEL D_UF4007   D(Is=30n Rs=0.18 N=1.85 Cjo=17p M=0.38 Vj=0.75 Tt=75n Bv=1000 Ibv=10u)
+.MODEL D_MUR3060  D(Is=150n Rs=0.025 N=1.75 Cjo=120p M=0.42 Vj=0.8 Tt=60n Bv=600 Ibv=100u)
+.MODEL D_MBR20200 D(Is=8u Rs=0.028 N=1.25 Cjo=250p M=0.45 Vj=0.6 Tt=0 Bv=200 Ibv=1m)
+.MODEL D_Z68V     D(Is=1n Rs=2.0 N=1.2 Cjo=15p Bv=68.0 Ibv=1m)
+.MODEL D_FPGA_ESD D(Is=1n N=1.1 Rs=1.5)

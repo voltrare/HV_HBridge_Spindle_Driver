@@ -1,0 +1,36 @@
+over_voltage
+  normal                                   cuts off at 142.3 V; LED 0.00 mA at 105 V, 5.62 mA at 150 V; at 150 V R18 70 mW, each Zener 382 mW
+  Zeners 5 % low                           cuts off at 135.5 V; LED 0.00 mA at 105 V, 8.68 mA at 150 V; at 150 V R18 166 mW, each Zener 561 mW
+  Zeners 5 % high                          cuts off at 149.1 V; LED 0.00 mA at 105 V, 2.58 mA at 150 V; at 150 V R18 15 mW, each Zener 184 mW
+  Zeners 5 % high and least sensitive U6   cuts off at 154.9 V; LED 0.00 mA at 105 V, 2.58 mA at 150 V; at 150 V R18 15 mW, each Zener 184 mW
+  bus steps to 155 V: READY low after 0.10 us, level 0.04 V
+supply_input
+  supply switched on (6 A limit): bus at 95 V after 15 ms, D20 peak 5.9 A, D20 heat while charging 3.1 W
+  100 V switched on suddenly by a contactor or plug (1 m cable): peak 397 A, 14 A2s, bus peak 78 V
+  100 V switched on suddenly by a contactor or plug (3 m cable): peak 300 A, 11 A2s, bus peak 78 V
+  power off: bus 77 V after 10 s, below 60 V after 20 s, below 30 V after 46 s; each bleeder 62 mW, back current through D20 16.4 uA
+current_limit
+  normal                     trips at +6.63 A (back below 4.35 A), -6.63 A (back below 4.35 A)
+  5 V supply 5 % low         trips at +6.29 A (back below 4.01 A), -6.29 A (back below 4.01 A)
+  5 V supply 5 % high        trips at +6.98 A (back below 4.69 A), -6.98 A (back below 4.69 A)
+  resistors 1 % worst low    trips at +6.57 A (back below 4.25 A), -6.57 A (back below 4.25 A)
+  resistors 1 % worst high   trips at +6.69 A (back below 4.45 A), -6.69 A (back below 4.45 A)
+  step 5 A to 12 A: OC_N low after 94 ns, OC_N level 0.007 V
+  power-up: limit starts low and reaches 95 % after 30 ms, VOC 0.4090 V
+heartbeat
+  HB  1000 Hz: READY 0.89..1.89 V, first above 2.0 V after nan ms
+  HB  2000 Hz: READY 1.52..2.20 V, first above 2.0 V after 1.14 ms
+  HB  5000 Hz: READY 2.19..2.51 V, first above 2.0 V after 0.26 ms
+  HB 10000 Hz: READY 2.49..2.65 V, first above 2.0 V after 0.13 ms
+  HB 20000 Hz: READY 2.64..2.71 V, first above 2.0 V after 0.07 ms
+  HB 30000 Hz: READY 2.68..2.73 V, first above 2.0 V after 0.08 ms
+  worst case (3.3 V supply 5 % low, U6 leaks 100 uA): READY 2.19 V
+  FPGA stuck low at 6 ms: READY below 1.4 V after 0.63 ms, end 0.00 V
+  FPGA stuck high at 6 ms: READY below 1.4 V after 1.33 ms, end 0.13 V
+buffer
+  AH to D_AH delay 21 ns on, 40 ns off; D_AH high 4.94 V low 0.00 V; to driver output 115 / 154 ns
+  current limit trips while FPGA still says AH on: AH_I 0.28 V, D_AH 0.00 V, Q1 driver off after 139 ns; BL side stays 4.94 V
+  READY low with AH and BL still high: all four D lines at most 0.14 V, drivers at most 0.00 V, FPGA pin then gives 1.45 mA
+  FPGA cable unplugged: A pins at most 0.00 V, drivers at most 0.00 V
+  FPGA mistake, all four lines high: highest driver output 0.00 V (crossed inputs)
+ALL DONE
