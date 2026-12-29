@@ -165,7 +165,7 @@ class Sheet:
         (d / "fp-lib-table").write_text('(fp_lib_table\n\t(version 7)\n\t(lib (name "HV_Spindle_Local")(type "KiCad")(uri "${KIPRJMOD}/../../HV_Spindle_Local.pretty")(options "")(descr "Project footprints"))\n)\n', newline="\n")
         pro = d / (s.project + ".kicad_pro")
         if not pro.exists():
-            pro.write_text(json.dumps({"erc": json.loads((ROOT / "HV_HBridge_Spindle_Driver.kicad_pro").read_text(encoding="utf-8"))["erc"], "meta": {"filename": pro.name, "version": 3}}, indent=2) + "\n", newline="\n")
+            pro.write_text(json.dumps({"erc": json.loads((OUT / "driver_board" / "driver_board.kicad_pro").read_text(encoding="utf-8"))["erc"], "meta": {"filename": pro.name, "version": 3}}, indent=2) + "\n", newline="\n")
 
 
 # ---------------------------------------------------------------- footprints and common parts

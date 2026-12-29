@@ -99,4 +99,4 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 - **29 December:** wiring values taken from the real copper and the MOSFET legs. The spike inside the MOSFETs was higher than the earlier runs showed, which left out the legs. R19 to R22 changed from 33 to 100 ohm. No track moved, so the Gerber files are the same.
 - **29 December:** checked before ordering: zip against the board, pins against the datasheets, all 262 pins of the driver board against the planned circuit. No errors found.
 
-**Rev 4 warning:** the supply terminal of the Rev 4 PCB also faces the inside of the board, and its other large terminals use the same rotation. This is not fixed. Do not order Rev 4 as it is.
+**Rev 4 warning:** Rev 4 and older are on the `rev4` branch, not here. The supply terminal of the Rev 4 PCB also faces the inside of the board, and its other large terminals use the same rotation. This is not fixed. Do not order Rev 4 as it is.
