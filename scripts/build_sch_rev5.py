@@ -264,7 +264,7 @@ def driver():
         n = int(u[1]); X = 17 + 38 * i; g, o = "G" + q[1], "O" + q[1]; hi = i in (0, 2)
         s.part(u, "1ED3122MU12H", L + "1ED3122MU12H", X, 65, 0, SO8W, "1ED3122MU12HXUMA1", {"1": "+5V", "2": inp, "3": inn, "4": "GND", "8": sup, "7": o, "6": g, "5": com}, owned=True,
                note="gate driver for %s (%s side)" % (q, half))
-        r(s, "R%d" % (18 + n), "33", X + 14.5, 63, 90, o, g, "%s turn-on speed" % q)
+        r(s, "R%d" % (18 + n), "100", X + 14.5, 63, 90, o, g, "%s turn-on speed" % q)
         s.part("D%d" % (3 + n), "SS24", "Device:D_Schottky", X + 14.5, 68, 0, SMA, "SS24", {"1": o, "2": g}, note="%s fast turn-off, band to driver" % q, buy=TB)
         r(s, "R%d" % (22 + n), "10k", X + 8, 77, 0, g, com, "keeps %s off" % q)
         c(s, "C%d" % (5 + n), X - 7, 77, "+5V", "GND", u + " logic supply")

@@ -64,10 +64,10 @@ driver_board,R15,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,set
 driver_board,R16,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,softens the heartbeat edges
 driver_board,R17,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,sets the current limit: 6.9 A
 driver_board,R18,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"LED current, about 4 mA at 145 V"
-driver_board,R19,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q1 turn-on speed
-driver_board,R20,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q2 turn-on speed
-driver_board,R21,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q3 turn-on speed
-driver_board,R22,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q4 turn-on speed
+driver_board,R19,100,100 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q1 turn-on speed
+driver_board,R20,100,100 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q2 turn-on speed
+driver_board,R21,100,100 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q3 turn-on speed
+driver_board,R22,100,100 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q4 turn-on speed
 driver_board,R23,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q1 off
 driver_board,R24,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q2 off
 driver_board,R25,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q3 off

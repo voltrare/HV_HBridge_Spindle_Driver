@@ -1,0 +1,8 @@
+33ohm                        spike on Q3 chip 452 V, at the capacitors 169 V, Q1 + Q3 3.9 W
+33ohm_10x_capacitors         spike on Q3 chip 453 V, at the capacitors 171 V, Q1 + Q3 4.0 W
+33ohm_perfect_capacitors     spike on Q3 chip 350 V, at the capacitors 102 V, Q1 + Q3 4.2 W
+33ohm_capacitor_on_legs      spike on Q3 chip 179 V, at the capacitors 109 V, Q1 + Q3 5.4 W
+33ohm_snubber_on_legs        spike on Q3 chip 225 V, at the capacitors 127 V, Q1 + Q3 5.2 W
+100ohm                       spike on Q3 chip 267 V, at the capacitors 132 V, Q1 + Q3 4.5 W
+100ohm_10x_capacitors        spike on Q3 chip 262 V, at the capacitors 133 V, Q1 + Q3 4.5 W
+100ohm_snubber_on_legs       spike on Q3 chip 132 V, at the capacitors 113 V, Q1 + Q3 5.2 W

@@ -12,7 +12,8 @@ They ran in a Linux workspace, so the paths inside (`/r5/...`, `/opt/dv`) must b
 | `mkroute.py`, `route.cpp`, `route.out` | the router, its input maker and the tracks it found |
 | `finish.py`, `dress.py`, `texts.py` | tracks, copper, KiCad rules, printed text |
 | `drc.sh`, `iso.py` | KiCad check and a separate check of the isolation gap |
-| `loop_inductance.py` | estimate of the switching loop from the copper |
+| `loop_inductance.py` | first estimate of the switching loop from the copper |
+| `export_copper.py`, `copper_values.py` | resistance, inductance and heat of the finished copper (PyPEEC) |
 | `fixfp.py`, `link.py`, `models.py` | flat MOSFET footprints and their simple 3D shapes |
 | `schematic_checks.sh`, `all.sh` | run everything in order |
 

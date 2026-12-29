@@ -55,7 +55,8 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 - **D20** stops braking energy from going back into the 100 V supply.
 - **MOSFETs and D20 lie flat under the board** and use the chassis as heatsink. The 7 mm holes are for the M3 screws. 6.5 mm would also fit an M3 cap head (5.5 mm).
 - **J3 stays 3-way** with the middle empty, so M+ and M- are far apart.
-- **Snubbers R29/C18 and R30/C19** are optional. Kept for the first board.
+- **Gate resistors R19 to R22 are 100 ohm** (33 ohm before 29 December). They slow down the switch-on and cut the voltage spike inside the MOSFETs from about 460 V to about 180 V at full load, for about 0.4 W more heat. More or bigger capacitors do not do this: the spike is made by the MOSFET legs, behind the capacitors.
+- **Snubbers R29/C18 and R30/C19** calm the ringing. Fit them.
 
 ## Checks done
 
@@ -63,9 +64,10 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 |---|---|
 | KiCad ERC and DRC, schematic against PCB | 0 errors, 0 unconnected |
 | FPGA side to power side copper | 8.1 mm |
-| Switching loop, estimated from the copper | about 8.5 nH |
+| Switching loop from the copper (PyPEEC) | 8.8 nH for the board, about 24.5 nH with the bent MOSFET legs |
+| Motor path in the copper | about 24 mohm, about 6 C rise at 5 A and 22 C at 10 A |
 | SPICE, 29 motor operations | pass |
-| SPICE, 9 hardest cases with the loop of the real layout | pass |
+| SPICE, 25 operations at 2 ohm and 3.5 ohm with the wiring of the real board | pass, highest MOSFET spike 335 V (limit 600 V) |
 
 Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), Ke 0.0628 V s/rad. The 1.8 mH and the rotor inertia of 1e-4 kg m2 are guesses.
 
@@ -73,14 +75,15 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 
 - M- touching +100 V in forward, or 0 V in reverse, is not covered by the current sensor and can destroy a MOSFET.
 - The 5 V and 15 V inputs have no protection against swapped wires or too much voltage.
-- Reversing without braking first: the bus rises to about 143 V, the board switches off, and short spikes of about 256 V appear at the 250 V capacitors C21 and C23.
+- Reversing without braking first: the bus rises to about 150 V, the board switches off, and the spikes are the highest of all operations (335 V on the MOSFET, 185 V on the 250 V capacitors).
+- The spike heights are estimates from models. Check them with an oscilloscope on the first board, at low voltage first.
 - Connecting a live 100 V supply gives a very large current pulse into the capacitors. Switch the supply on at its AC side.
 
 ## Building it
 
 1. Before ordering, print the board at 100 % and lay the real MOSFETs, D20, terminals and big capacitors on it.
 2. 10 mm standoffs, an insulating pad under every MOSFET and D20, chassis earthed.
-3. Screw the MOSFETs to the chassis first, then solder their legs.
+3. Screw the MOSFETs to the chassis first, then solder their legs. Keep the legs as short as you can: they make most of the voltage spike.
 4. Cut the legs of the top parts short. The MOSFETs sit right below them.
 5. First power-on at low voltage with a current limit.
 6. After switching off, wait at least one minute before touching the board. The capacitors fall below 60 V after about 20 s and below 30 V after about 46 s (SPICE). The red LED D14 shows that they are still charged, but check with a meter.
@@ -91,5 +94,6 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 - **28 to 29 December:** parts reduced, FPGA connector changed to PMOD, 5 V moved to its own input, MOSFETs turned flat under the board.
 - **29 December:** the full simulation was repeated with the "all lines off for 20 us" rule. M+ touching +100 V now survives (before about 160 A). The rule "brake before reversing" was added to the sheet.
 - **29 December:** layout made. The three screw terminals first faced the inside of the board and were turned round.
+- **29 December:** wiring values taken from the real copper and the MOSFET legs. The spike inside the MOSFETs was higher than the earlier runs showed, which left out the legs. R19 to R22 changed from 33 to 100 ohm. No track moved, so the Gerber files are the same.
 
 **Rev 4 warning:** the supply terminal of the Rev 4 PCB also faces the inside of the board, and its other large terminals use the same rotation. This is not fixed. Do not order Rev 4 as it is.

@@ -30,7 +30,7 @@ K = {
  '100V_and_15V_no_logic': dict(dur=5, off=1, nofpga=1, hv='PWL(0 0 2m 0 2.05m 100 1 100)', p15='PWL(0 0 1m 15 1 15)', p5='0', p33='0'),
  'fpga_unplugged': dict(w0=1000., dur=4, nofpga=1, ic=dict(hb=0.)),
 }
-RAT = {'2.2k': (200, .25), '10k': (200, .25), '33': (200, .25), '4.7': (200, .25), '4.7 2W': (500, 2.)}
+RAT = {'2.2k': (200, .25), '10k': (200, .25), '33': (200, .25), '100': (200, .25), '4.7': (200, .25), '4.7 2W': (500, 2.)}
 def body(k, R):
     c = dict(K[k]); ic = dict(c.get('ic', {}))
     if c.get('off'): ic = dict(hv=0., p15=0., p5=0., boot=0., voc=0., hb=0.)
@@ -62,7 +62,7 @@ def go(x):
         elif r[0] == 'D': y = vp(r, '2') - vp(r, '1'); i = cu(r.lower()); st[r] = dict(V=float((-y).max()), Iav=av(i), Ipk=float(abs(i).max()), P=av(y * i))
         elif r[0] == 'Q': y = vp(r, '2') - vp(r, '3'); g = vp(r, '1') - vp(r, '3'); i = cu(r.lower()); st[r] = dict(V=float(y.max()), Ipk=float(abs(i).max()), I=rms(i), P=av(y * i), Vg=float(g.max()), Vgmin=float(g.min()))
         elif r in ('U1', 'U2', 'U3', 'U4'):
-            n = r[1]; io = (vn('n_o' + n) - vn('n_g' + n)) / 33 - cu('d%d' % (3 + int(n))); y = vp(r, '8') - vp(r, '5'); st[r] = dict(V=float(y.max()), Vmin=float(y.min()), Isrc=float(io.max()), Isnk=float(io.min()))
+            n = r[1]; io = (vn('n_o' + n) - vn('n_g' + n)) / OHM[VAL['R%d' % (18 + int(n))]] - cu('d%d' % (3 + int(n))); y = vp(r, '8') - vp(r, '5'); st[r] = dict(V=float(y.max()), Vmin=float(y.min()), Isrc=float(io.max()), Isnk=float(io.min()))
         elif r == 'U8': i = cu('mot'); st[r] = dict(Ipk=float(abs(i).max()), I=rms(i))
         elif r == 'U6': i = cu('r18') if 0 else (vn('n_hv') - vn('n_ov_1')) / 2200; st[r] = dict(Iled=float(i.max() * 1e3))
     gs = {q: vp(q, '1') - vp(q, '3') for q in ('Q1', 'Q2', 'Q3', 'Q4')}; ov = [float(((gs[a] > 4) & (gs[b] > 4)) @ dt * 1e9) for a, b in (('Q1', 'Q3'), ('Q2', 'Q4'))]

@@ -29,7 +29,7 @@ def nd(ref, pin):
     if n.startswith('unconnected'): return 'nc_%s_%s' % (ref.lower(), pin)
     if n == 'HV': return LEG.get(ref, 'n_hv')
     return FIX.get(n) or 'n_' + re.sub(r'\W', '_', n.lower())
-OHM = {'2.2k': 2200., '10k': 1e4, '33': 33., '4.7': 4.7, '4.7 2W': 4.7}
+OHM = {'2.2k': 2200., '10k': 1e4, '33': 33., '100': 100., '4.7': 4.7, '4.7 2W': 4.7}
 MODELS = '''.include "%s"
 .MODEL D_B54 D(Is=1.2e-7 N=1.02 Rs=3 Cjo=10p Bv=30)
 .MODEL D_LEDX D(Is=1e-16 N=1.8 Rs=5)

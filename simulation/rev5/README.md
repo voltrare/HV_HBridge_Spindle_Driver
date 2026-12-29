@@ -11,7 +11,9 @@ Run from the top folder of the repository with KiCad's Python:
 | File | What it does | Result |
 |---|---|---|
 | `s2.py` | 29 motor operations: start, full load, brake, reverse, jam, shorts, lost supplies | `results_all_operations.txt` |
-| `s4.py` | the 9 hardest cases with the loop inductance of the real layout | `results_real_layout.txt` |
+| `real_layout.py` | **newest:** 25 operations at 2 ohm and 3.5 ohm, wiring values of the finished board with the MOSFET legs, voltages on the chip, R19 to R22 = 100 ohm | `results_real_layout_100ohm.txt` |
+| `spike_vs_capacitor.py` | what lowers the MOSFET spike: more capacitors, a part on the legs, or a bigger gate resistor | `results_spike_vs_capacitor.txt` |
+| `s4.py` | older: 9 cases with an estimated loop, without the MOSFET legs, R19 to R22 = 33 ohm. Its spikes are too low | `results_real_layout.txt` |
 | `n2.py` | each section of the board on its own | `results_sections.txt` |
 | `s3.py` | reversing without braking first | |
 | `n1.py` | makes the SPICE circuit from the netlist (used by the others) | |
@@ -28,5 +30,9 @@ kicad-cli sch export netlist -o simulation\rev5\driver_now.net rev5\driver_board
 ```
 
 Reading a result line: `i` motor current, `bus` the 100 V rail, `at bridge` the highest spike at the MOSFETs, `both on` time with both MOSFETs of a leg on (must be 0), `lift` false gate voltage (must stay well under 3 V), `trips` how often the current limit acted.
+
+`real_layout.py` measures on the chip inside the MOSFET. There `both on` counts every moment with both gates above 4 V, about 25 ns per switching edge while the voltage swings. This is normal and its heat is included in `MOSFET W`. `chip Vds` must stay below 600 V and `bridge capacitors` below 250 V. The wiring values come from `../../rev5/layout_scripts/copper_values.py`.
+
+`results_all_operations.txt`, `results_sections.txt` and the pictures in `graphs/` were made with 33 ohm gate resistors.
 
 These are models. The motor inductance and rotor inertia are guesses, and nothing here replaces a test on the real board.

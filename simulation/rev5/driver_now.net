@@ -4616,11 +4616,11 @@
 		)
 		(comp
 			(ref "R19")
-			(value "33")
+			(value "100")
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "33 1% 1206")
+					(name "MPN") "100 1% 1206")
 				(field
 					(name "Status") "BUY")
 				(field
@@ -4639,7 +4639,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "33 1% 1206")
+				(value "100 1% 1206")
 			)
 			(property
 				(name "Status")
@@ -4682,11 +4682,11 @@
 		)
 		(comp
 			(ref "R20")
-			(value "33")
+			(value "100")
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "33 1% 1206")
+					(name "MPN") "100 1% 1206")
 				(field
 					(name "Status") "BUY")
 				(field
@@ -4705,7 +4705,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "33 1% 1206")
+				(value "100 1% 1206")
 			)
 			(property
 				(name "Status")
@@ -4748,11 +4748,11 @@
 		)
 		(comp
 			(ref "R21")
-			(value "33")
+			(value "100")
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "33 1% 1206")
+					(name "MPN") "100 1% 1206")
 				(field
 					(name "Status") "BUY")
 				(field
@@ -4771,7 +4771,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "33 1% 1206")
+				(value "100 1% 1206")
 			)
 			(property
 				(name "Status")
@@ -4814,11 +4814,11 @@
 		)
 		(comp
 			(ref "R22")
-			(value "33")
+			(value "100")
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "33 1% 1206")
+					(name "MPN") "100 1% 1206")
 				(field
 					(name "Status") "BUY")
 				(field
@@ -4837,7 +4837,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "33 1% 1206")
+				(value "100 1% 1206")
 			)
 			(property
 				(name "Status")
