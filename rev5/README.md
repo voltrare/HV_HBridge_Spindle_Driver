@@ -66,6 +66,8 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 | FPGA side to power side copper | 8.1 mm |
 | Switching loop from the copper (PyPEEC) | 8.8 nH for the board, about 24.5 nH with the bent MOSFET legs |
 | Motor path in the copper | about 24 mohm, about 6 C rise at 5 A and 22 C at 10 A |
+| Order zip against the board (`fab/ORDER_CHECK.txt`) | same copper, mask, holes, edge and text |
+| Pin numbers of U1 to U4, U8 and Q1 to Q4 against the makers' datasheets | match |
 | SPICE, 29 motor operations | pass |
 | SPICE, 25 operations at 2 ohm and 3.5 ohm with the wiring of the real board | pass, highest MOSFET spike 335 V (limit 600 V) |
 
@@ -82,7 +84,7 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 ## Building it
 
 1. Before ordering, print the board at 100 % and lay the real MOSFETs, D20, terminals and big capacitors on it.
-2. 10 mm standoffs, an insulating pad under every MOSFET and D20, chassis earthed.
+2. 10 mm standoffs, chassis earthed. One silicone sheet of about 70 x 25 mm under all four MOSFETs (they sit only 0.3 mm apart, single pads would overlap), and a pad under D20 if its back is metal.
 3. Screw the MOSFETs to the chassis first, then solder their legs. Keep the legs as short as you can: they make most of the voltage spike.
 4. Cut the legs of the top parts short. The MOSFETs sit right below them.
 5. First power-on at low voltage with a current limit.
@@ -95,5 +97,6 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 - **29 December:** the full simulation was repeated with the "all lines off for 20 us" rule. M+ touching +100 V now survives (before about 160 A). The rule "brake before reversing" was added to the sheet.
 - **29 December:** layout made. The three screw terminals first faced the inside of the board and were turned round.
 - **29 December:** wiring values taken from the real copper and the MOSFET legs. The spike inside the MOSFETs was higher than the earlier runs showed, which left out the legs. R19 to R22 changed from 33 to 100 ohm. No track moved, so the Gerber files are the same.
+- **29 December:** checked before ordering: zip against the board, pins against the datasheets, all 262 pins of the driver board against the planned circuit. No errors found.
 
 **Rev 4 warning:** the supply terminal of the Rev 4 PCB also faces the inside of the board, and its other large terminals use the same rotation. This is not fixed. Do not order Rev 4 as it is.

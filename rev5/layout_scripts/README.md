@@ -11,6 +11,7 @@ They ran in a Linux workspace, so the paths inside (`/r5/...`, `/opt/dv`) must b
 | `build.py` | makes the board from the netlist and checks for overlaps |
 | `mkroute.py`, `route.cpp`, `route.out` | the router, its input maker and the tracks it found |
 | `finish.py`, `dress.py`, `texts.py` | tracks, copper, KiCad rules, printed text |
+| `order_check.py` | **run this before ordering:** KiCad checks, the order zip against the board, and room for the parts under the board. Result in `../fab/ORDER_CHECK.txt` |
 | `drc.sh`, `iso.py` | KiCad check and a separate check of the isolation gap |
 | `loop_inductance.py` | first estimate of the switching loop from the copper |
 | `export_copper.py`, `copper_values.py` | resistance, inductance and heat of the finished copper (PyPEEC) |

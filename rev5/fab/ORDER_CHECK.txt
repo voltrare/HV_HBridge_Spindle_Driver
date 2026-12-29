@@ -1,0 +1,21 @@
+ERC Found 0 violations
+DRC Found 0 violations|Found 0 unconnected items|Found 0 schematic parity issues
+driver_board-B_Cu.gbr              same as the board
+driver_board-B_Mask.gbr            same as the board
+driver_board-B_Paste.gbr           same as the board
+driver_board-B_Silkscreen.gbr      same as the board
+driver_board-Edge_Cuts.gbr         same as the board
+driver_board-F_Cu.gbr              same as the board
+driver_board-F_Mask.gbr            same as the board
+driver_board-F_Paste.gbr           same as the board
+driver_board-F_Silkscreen.gbr      same as the board
+driver_board-NPTH.drl              same as the board
+driver_board-PTH.drl               same as the board
+gap between Q1 and Q3: 0.3 mm
+gap between Q1 and Q4: 0.3 mm
+gap between Q1 and D20: 1.7 mm
+gap between Q2 and Q4: 0.3 mm
+gap between Q2 and D20: 1.2 mm
+gap between Q4 and D20: 1.2 mm
+board about 92.1 x 96.6 mm, 2 layers, 1.6 mm thick
+ALL GOOD

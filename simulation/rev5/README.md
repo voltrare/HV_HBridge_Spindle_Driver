@@ -12,6 +12,9 @@ Run from the top folder of the repository with KiCad's Python:
 |---|---|---|
 | `s2.py` | 29 motor operations: start, full load, brake, reverse, jam, shorts, lost supplies | `results_all_operations.txt` |
 | `real_layout.py` | **newest:** 25 operations at 2 ohm and 3.5 ohm, wiring values of the finished board with the MOSFET legs, voltages on the chip, R19 to R22 = 100 ohm | `results_real_layout_100ohm.txt` |
+| `real_layout.py 1.5 1.0 ...` | the same for a motor of 1.5 ohm and 1 ohm, 5 operations. At 1 ohm the full brake reaches 75 A, close to the 80 A of U8 | `results_low_resistance.txt` |
+| `real_layout.py` with `RGON=33` | the board before the change, 33 ohm gate resistors, 2 ohm motor | `results_real_layout_33ohm.txt` |
+| `real_layout.py` with `RGON=33`, `WIRING=perfect` | the schematic alone, without copper and MOSFET legs, 2 ohm motor | `results_schematic_33ohm.txt` |
 | `spike_vs_capacitor.py` | what lowers the MOSFET spike: more capacitors, a part on the legs, or a bigger gate resistor | `results_spike_vs_capacitor.txt` |
 | `s4.py` | older: 9 cases with an estimated loop, without the MOSFET legs, R19 to R22 = 33 ohm. Its spikes are too low | `results_real_layout.txt` |
 | `n2.py` | each section of the board on its own | `results_sections.txt` |

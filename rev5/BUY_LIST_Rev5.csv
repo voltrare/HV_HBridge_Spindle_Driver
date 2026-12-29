@@ -26,7 +26,7 @@ OWNED,,6N137,"6N137 (DIP-8, legs bent to 10.16 mm)",1,U6
 OWNED,,74HCT245D,74HCT245D,1,U7
 OWNED,,IPW60R018CFD7,IPW60R018CFD7XKSA1,4,Q1 Q2 Q3 Q4
 OWNED,,MBR20200CT,MBR20200CT,1,D20
-BUY,Taobao,insulating pad TO-247,silicone pad + bush,4,Q1-Q4
+BUY,Taobao,insulating sheet 70 x 25 mm,"one thermal silicone sheet, holes cut for the 4 screws",1,"Q1-Q4 together, they sit 0.3 mm apart"
 BUY,Taobao,insulating pad TO-220,silicone pad + bush,1,"D20, only if its back is metal"
 BUY,Taobao,standoff M3 10 mm,with screws,4,board to chassis
 BUY,Taobao,inline fuse,6x30 mm ceramic 8 A 500 V + inline holder,1,in the +100 V supply wire

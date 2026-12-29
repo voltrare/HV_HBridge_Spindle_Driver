@@ -2,6 +2,7 @@
 #   python simulation/rev5/real_layout.py            all operations, motor 2 ohm and 3.5 ohm
 #   python simulation/rev5/real_layout.py 2.0 jam    chosen motor resistance and operations
 #   set RGON=33                                      the same with other gate resistors R19-R22
+#   set WIRING=perfect                               the schematic alone: no copper and no MOSFET legs, only the inside of the parts
 # Inductance: PyPEEC on the copper of driver_board.kicad_pcb plus the bent MOSFET legs (30 MHz). Resistance: DC solve at 60 C, 35 um copper.
 import os, sys, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
@@ -26,7 +27,13 @@ def part(ref, ic, opt):
              'Ls_%s %s_s %s %gn' % (r, r, s, LEG), 'Rs_%s %s_s %s 60' % (r, r, s),
              'Lg_%s %s %s_g %gn' % (r, g, r, LG[ref]), 'Rg_%s %s %s_g 250' % (r, g, r), 'X%s %s_g %s_d %s_s IPW60R018CFD7' % (r, r, r, r)]
     return o
-n1.part = part
+def perfect(ref, ic, opt):
+    v = n1.VAL[ref]; o = q0(ref, ic, opt)
+    if v in ('0.47uF/250V', '4.7nF/630V'): o = [x.replace(' 12n', ' 1.2n') for x in o]
+    if ref[0] == 'Q': o = [x.replace(' 55n', ' 1n') for x in o]
+    return o
+PERFECT = os.environ.get('WIRING') == 'perfect'
+n1.part = perfect if PERFECT else part
 # big capacitors to the two half bridges: shared part, then own part. Resistance is plus side + return side.
 # C_x: copper overlap, plus 50 pF from each low-side MOSFET back to the earthed plate
 n1.COPPER = n3.COPPER = '''L_bus n_hv hvx 1.92n
@@ -43,8 +50,10 @@ C_x3 n_m_minus 0 53p
 C_x4 n_m_minus hvb 5.5p
 C_x5 n_brg_a n_m_minus 2.7p
 '''
-n1.CABLE = n1.CABLE.replace('R_cm ca6 mo1 0.01', 'R_cm ca6 mo1 0.0265')   # + 16.5 mohm of motor-path copper
-assert '0.0265' in n1.CABLE
+if PERFECT: n1.COPPER = n3.COPPER = 'L_bus n_hv hva 1n\nR_bus n_hv hva 50\nL_legs hva hvb 1n\nR_legs hva hvb 100\n'
+else:
+    n1.CABLE = n1.CABLE.replace('R_cm ca6 mo1 0.01', 'R_cm ca6 mo1 0.0265')   # + 16.5 mohm of motor-path copper
+    assert '0.0265' in n1.CABLE
 def nd(ref, pin): return ('x%s.%s' % (ref.lower(), ('x', 'gx', 'di', 'si')[int(pin)])) if ref[0] == 'Q' else nd0(ref, pin)
 n3.nd = nd
 if os.environ.get('RGON'):
@@ -60,7 +69,7 @@ if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor, as_completed
     ks = [a for a in sys.argv[1:] if a in n3.K] or list(n3.K); rs = [float(a) for a in sys.argv[1:] if a not in n3.K] or [2.0, 3.5]
     J = [(k, R) for R in rs for k in ks]; bad = 0
-    print('R19 = %s ohm, motor %s ohm, %d runs' % (os.environ.get('RGON') or n1.VAL['R19'], rs, len(J)), flush=True)
+    print('R19 = %s ohm, motor %s ohm, %s, %d runs' % (os.environ.get('RGON') or n1.VAL['R19'], rs, 'perfect wiring (schematic alone)' if PERFECT else 'wiring of the finished board', len(J)), flush=True)
     with ProcessPoolExecutor(int(os.environ.get('NP', 8)), max_tasks_per_child=1) as ex:
         fs = {ex.submit(go, x): x for x in J}
         for f in as_completed(fs):
