@@ -1,0 +1,7 @@
+Final board: 5.4 mm screw holes with the copper 1 mm from the hole edge. R19 to R22 = 100 ohm, motor 2 ohm. 4 check runs of real_layout.py.
+Before (results_real_layout_100ohm.txt, 7 mm holes) -> now, highest MOSFET chip voltage:
+full_load       175 -> 172 V
+full_load_rev   180 -> 178 V
+stop_from_top   131 -> 128 V
+reverse_direct  335 -> 331 V   (bridge capacitors 185 -> 182 V)
+Copper: forward 23.7 -> 22.9 mohm, reverse 24.1 -> 23.3, brake 20.0 -> 19.5. Switching loop 8.8 nH, unchanged.

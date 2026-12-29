@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "TO-247-3, Horizontal, RM 5.45mm, see https://toshiba.semicon-storage.com/us/product/mosfet/to-247-4l.html. Mounted on the bottom side, metal face to the chassis, 7 mm hole to reach the M3 screw")
+	(descr "TO-247-3, Horizontal, RM 5.45mm, see https://toshiba.semicon-storage.com/us/product/mosfet/to-247-4l.html. Mounted on the bottom side, metal face to the chassis, 5.4 mm hole for the Allen key")
 	(tags "TO-247-3 Horizontal RM 5.45mm")
 	(property "Reference" "REF**"
 		(at 5.45 -3.2 0)
@@ -511,8 +511,8 @@
 	)
 	(pad "" np_thru_hole circle
 		(at 5.45 19.86)
-		(size 7 7)
-		(drill 7)
+		(size 5.4 5.4)
+		(drill 5.4)
 		(layers "*.Cu" "*.Mask")
 		(uuid "8cbd2c6e-b645-4df0-8bc5-784ca9833684")
 	)

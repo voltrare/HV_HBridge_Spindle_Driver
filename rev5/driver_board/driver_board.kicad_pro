@@ -470,10 +470,18 @@
       "duplicate_sheet_names": "error",
       "endpoint_off_grid": "warning",
       "extra_units": "error",
+      "field_name_whitespace": "warning",
+      "footprint_filter": "ignore",
+      "footprint_link_issues": "warning",
+      "four_way_junction": "ignore",
       "global_label_dangling": "warning",
+      "ground_pin_not_ground": "warning",
       "hier_label_mismatch": "error",
+      "isolated_pin_label": "warning",
       "label_dangling": "error",
+      "label_multiple_wires": "warning",
       "lib_symbol_issues": "warning",
+      "lib_symbol_mismatch": "warning",
       "missing_bidi_pin": "warning",
       "missing_input_pin": "warning",
       "missing_power_pin": "error",
@@ -486,10 +494,17 @@
       "pin_not_driven": "error",
       "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
+      "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
+      "similar_label_and_power": "warning",
       "similar_labels": "warning",
+      "similar_power": "warning",
       "simulation_model_issue": "ignore",
       "single_global_label": "ignore",
+      "stacked_pin_name": "warning",
       "unannotated": "error",
+      "unconnected_wire_endpoint": "warning",
+      "undefined_netclass": "error",
       "unit_value_mismatch": "error",
       "unresolved_variable": "error",
       "wire_dangling": "error"
@@ -795,189 +810,249 @@
       "version": 5
     },
     "net_colors": {},
-    "netclass_assignments": {
-      "+15V": [
-        "PWR_LV"
-      ],
-      "+5V": [
-        "LOGIC"
-      ],
-      "/AH": [
-        "LOGIC"
-      ],
-      "/AH_I": [
-        "LOGIC"
-      ],
-      "/AL": [
-        "LOGIC"
-      ],
-      "/AL_I": [
-        "LOGIC"
-      ],
-      "/BH": [
-        "LOGIC"
-      ],
-      "/BH_I": [
-        "LOGIC"
-      ],
-      "/BL": [
-        "LOGIC"
-      ],
-      "/BL_1": [
-        "BL_1"
-      ],
-      "/BL_2": [
-        "BL_2"
-      ],
-      "/BL_3": [
-        "BL_3"
-      ],
-      "/BL_4": [
-        "PWR_LV"
-      ],
-      "/BL_I": [
-        "LOGIC"
-      ],
-      "/BOOT_A": [
-        "FLOAT_A"
-      ],
-      "/BOOT_B": [
-        "FLOAT_B"
-      ],
-      "/BRG_A": [
-        "FLOAT_A"
-      ],
-      "/BT1": [
-        "PWR_LV"
-      ],
-      "/BT2": [
-        "PWR_LV"
-      ],
-      "/D_AH": [
-        "LOGIC"
-      ],
-      "/D_AL": [
-        "LOGIC"
-      ],
-      "/D_BH": [
-        "LOGIC"
-      ],
-      "/D_BL": [
-        "LOGIC"
-      ],
-      "/G1": [
-        "FLOAT_A"
-      ],
-      "/G2": [
-        "FLOAT_B"
-      ],
-      "/G3": [
-        "PWR_LV"
-      ],
-      "/G4": [
-        "PWR_LV"
-      ],
-      "/HB": [
-        "LOGIC"
-      ],
-      "/HB_1": [
-        "LOGIC"
-      ],
-      "/HB_2": [
-        "LOGIC"
-      ],
-      "/HB_3": [
-        "LOGIC"
-      ],
-      "/HV": [
-        "HV"
-      ],
-      "/HV_IN": [
-        "HV_IN"
-      ],
-      "/M_MINUS": [
-        "FLOAT_B"
-      ],
-      "/M_PLUS": [
-        "FLOAT_A"
-      ],
-      "/O1": [
-        "FLOAT_A"
-      ],
-      "/O2": [
-        "FLOAT_B"
-      ],
-      "/O3": [
-        "PWR_LV"
-      ],
-      "/O4": [
-        "PWR_LV"
-      ],
-      "/OC_1": [
-        "LOGIC"
-      ],
-      "/OC_N": [
-        "LOGIC"
-      ],
-      "/OV_1": [
-        "OV_1"
-      ],
-      "/OV_2": [
-        "OV_2"
-      ],
-      "/OV_LED": [
-        "PWR_LV"
-      ],
-      "/READY": [
-        "LOGIC"
-      ],
-      "/SN1": [
-        "SN1"
-      ],
-      "/SN2": [
-        "SN2"
-      ],
-      "/VOC": [
-        "LOGIC"
-      ],
-      "/VOC_1": [
-        "LOGIC"
-      ],
-      "GND": [
-        "LOGIC"
-      ],
-      "GNDPWR": [
-        "PWR_LV"
-      ],
-      "unconnected-(J1-Pin_10-Pad10)": [
-        "LOGIC"
-      ],
-      "unconnected-(J1-Pin_12-Pad12)": [
-        "LOGIC"
-      ],
-      "unconnected-(J1-Pin_6-Pad6)": [
-        "LOGIC"
-      ],
-      "unconnected-(J3-Pin_2-Pad2)": [
-        "NCP"
-      ],
-      "unconnected-(U6-NC-Pad1)": [
-        "NCP"
-      ],
-      "unconnected-(U6-NC-Pad4)": [
-        "NCP"
-      ],
-      "unconnected-(U8-NC-Pad10)": [
-        "LOGIC"
-      ],
-      "unconnected-(U8-VOUT-Pad6)": [
-        "LOGIC"
-      ],
-      "unconnected-(U8-VREF-Pad5)": [
-        "LOGIC"
-      ]
-    },
-    "netclass_patterns": []
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "PWR_LV",
+        "pattern": "+15V"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/AH"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/AH_I"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/AL"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/AL_I"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/BH"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/BH_I"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/BL"
+      },
+      {
+        "netclass": "BL_1",
+        "pattern": "/BL_1"
+      },
+      {
+        "netclass": "BL_2",
+        "pattern": "/BL_2"
+      },
+      {
+        "netclass": "BL_3",
+        "pattern": "/BL_3"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/BL_4"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/BL_I"
+      },
+      {
+        "netclass": "FLOAT_A",
+        "pattern": "/BOOT_A"
+      },
+      {
+        "netclass": "FLOAT_B",
+        "pattern": "/BOOT_B"
+      },
+      {
+        "netclass": "FLOAT_A",
+        "pattern": "/BRG_A"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/BT1"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/BT2"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/D_AH"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/D_AL"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/D_BH"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/D_BL"
+      },
+      {
+        "netclass": "FLOAT_A",
+        "pattern": "/G1"
+      },
+      {
+        "netclass": "FLOAT_B",
+        "pattern": "/G2"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/G3"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/G4"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/HB"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/HB_1"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/HB_2"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/HB_3"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "/HV"
+      },
+      {
+        "netclass": "HV_IN",
+        "pattern": "/HV_IN"
+      },
+      {
+        "netclass": "FLOAT_B",
+        "pattern": "/M_MINUS"
+      },
+      {
+        "netclass": "FLOAT_A",
+        "pattern": "/M_PLUS"
+      },
+      {
+        "netclass": "FLOAT_A",
+        "pattern": "/O1"
+      },
+      {
+        "netclass": "FLOAT_B",
+        "pattern": "/O2"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/O3"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/O4"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/OC_1"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/OC_N"
+      },
+      {
+        "netclass": "OV_1",
+        "pattern": "/OV_1"
+      },
+      {
+        "netclass": "OV_2",
+        "pattern": "/OV_2"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/OV_LED"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/READY"
+      },
+      {
+        "netclass": "SN1",
+        "pattern": "/SN1"
+      },
+      {
+        "netclass": "SN2",
+        "pattern": "/SN2"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/VOC"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "/VOC_1"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "GNDPWR"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(J1-Pin_10-Pad10)"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(J1-Pin_12-Pad12)"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(J1-Pin_6-Pad6)"
+      },
+      {
+        "netclass": "NCP",
+        "pattern": "unconnected-(J3-Pin_2-Pad2)"
+      },
+      {
+        "netclass": "NCP",
+        "pattern": "unconnected-(U6-NC-Pad1)"
+      },
+      {
+        "netclass": "NCP",
+        "pattern": "unconnected-(U6-NC-Pad4)"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(U8-NC-Pad10)"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(U8-VOUT-Pad6)"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "unconnected-(U8-VREF-Pad5)"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
@@ -991,16 +1066,137 @@
     "page_layout_descr_file": ""
   },
   "schematic": {
+    "annotate_start_num": 0,
+    "annotation": {
+      "method": 0,
+      "sort_order": 0
+    },
+    "bom_export_filename": "${PROJECTNAME}.csv",
+    "bom_fmt_presets": [],
+    "bom_fmt_settings": {
+      "field_delimiter": ",",
+      "keep_line_breaks": false,
+      "keep_tabs": false,
+      "name": "CSV",
+      "ref_delimiter": ",",
+      "ref_range_delimiter": "",
+      "string_delimiter": "\""
+    },
+    "bom_presets": [],
+    "bom_settings": {
+      "exclude_dnp": false,
+      "fields_ordered": [
+        {
+          "group_by": false,
+          "label": "Reference",
+          "name": "Reference",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Qty",
+          "name": "${QUANTITY}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Value",
+          "name": "Value",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "DNP",
+          "name": "${DNP}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Exclude from BOM",
+          "name": "${EXCLUDE_FROM_BOM}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Exclude from Board",
+          "name": "${EXCLUDE_FROM_BOARD}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Exclude from Simulation",
+          "name": "${EXCLUDE_FROM_SIM}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Exclude from Position Files",
+          "name": "${EXCLUDE_FROM_POS_FILES}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Footprint",
+          "name": "Footprint",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Datasheet",
+          "name": "Datasheet",
+          "show": true
+        }
+      ],
+      "filter_string": "",
+      "group_symbols": true,
+      "include_excluded_from_bom": true,
+      "name": "Default Editing",
+      "sort_asc": true,
+      "sort_field": "Reference"
+    },
     "bus_aliases": {},
+    "connection_grid_size": 50.0,
+    "drawing": {
+      "dashed_lines_dash_length_ratio": 12.0,
+      "dashed_lines_gap_length_ratio": 3.0,
+      "default_line_thickness": 6.0,
+      "default_text_size": 50.0,
+      "field_names": [],
+      "hop_over_size_choice": 0,
+      "intersheets_ref_own_page": false,
+      "intersheets_ref_prefix": "",
+      "intersheets_ref_short": false,
+      "intersheets_ref_show": false,
+      "intersheets_ref_suffix": "",
+      "junction_size_choice": 3,
+      "label_size_ratio": 0.375,
+      "operating_point_overlay_i_precision": 3,
+      "operating_point_overlay_i_range": "~A",
+      "operating_point_overlay_v_precision": 3,
+      "operating_point_overlay_v_range": "~V",
+      "overbar_offset_ratio": 1.23,
+      "pin_symbol_size": 25.0,
+      "text_offset_ratio": 0.15
+    },
     "legacy_lib_dir": "",
     "legacy_lib_list": [],
+    "meta": {
+      "version": 1
+    },
+    "page_layout_descr_file": "",
+    "plot_directory": "",
+    "reuse_designators": true,
+    "subpart_first_id": 65,
+    "subpart_id_separator": 0,
     "top_level_sheets": [
       {
         "filename": "driver_board.kicad_sch",
         "name": "driver_board",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
-    ]
+    ],
+    "used_designators": "",
+    "variants": []
   },
   "sheets": [],
   "text_variables": {},

@@ -38,11 +38,11 @@ n1.part = perfect if PERFECT else part
 # C_x: copper overlap, plus 50 pF from each low-side MOSFET back to the earthed plate
 n1.COPPER = n3.COPPER = '''L_bus n_hv hvx 1.92n
 R_bus n_hv hvx 50
-R_ba hvx hvx_a 3.2m
-L_ba hvx_a hva 7.3n
+R_ba hvx hvx_a 2.85m
+L_ba hvx_a hva 6.8n
 R_bad hvx_a hva 50
-R_bb hvx hvx_b 6.0m
-L_bb hvx_b hvb 11.1n
+R_bb hvx hvx_b 5.26m
+L_bb hvx_b hvb 10.3n
 R_bbd hvx_b hvb 50
 C_x1 n_brg_a 0 51.4p
 C_x2 n_brg_a hva 2.1p
@@ -52,8 +52,8 @@ C_x5 n_brg_a n_m_minus 2.7p
 '''
 if PERFECT: n1.COPPER = n3.COPPER = 'L_bus n_hv hva 1n\nR_bus n_hv hva 50\nL_legs hva hvb 1n\nR_legs hva hvb 100\n'
 else:
-    n1.CABLE = n1.CABLE.replace('R_cm ca6 mo1 0.01', 'R_cm ca6 mo1 0.0265')   # + 16.5 mohm of motor-path copper
-    assert '0.0265' in n1.CABLE
+    n1.CABLE = n1.CABLE.replace('R_cm ca6 mo1 0.01', 'R_cm ca6 mo1 0.0263')   # + 16.3 mohm of motor-path copper
+    assert '0.0263' in n1.CABLE
 def nd(ref, pin): return ('x%s.%s' % (ref.lower(), ('x', 'gx', 'di', 'si')[int(pin)])) if ref[0] == 'Q' else nd0(ref, pin)
 n3.nd = nd
 if os.environ.get('RGON'):

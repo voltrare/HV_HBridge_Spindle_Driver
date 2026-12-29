@@ -11,11 +11,13 @@ driver_board-F_Paste.gbr           same as the board
 driver_board-F_Silkscreen.gbr      same as the board
 driver_board-NPTH.drl              same as the board
 driver_board-PTH.drl               same as the board
+nets on the FPGA side: 29, other classes: 13, without a class: 0
 gap between Q1 and Q3: 0.3 mm
 gap between Q1 and Q4: 0.3 mm
 gap between Q1 and D20: 1.7 mm
 gap between Q2 and Q4: 0.3 mm
 gap between Q2 and D20: 1.2 mm
 gap between Q4 and D20: 1.2 mm
+screw holes: Q1 5.4 mm, Q2 5.4 mm, Q3 5.4 mm, Q4 5.4 mm, D20 5.4 mm
 board about 92.1 x 96.6 mm, 2 layers, 1.6 mm thick
 ALL GOOD

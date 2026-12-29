@@ -53,7 +53,7 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 - **Current limit in the motor wire (U8, TMCS1123).** About 6.9 A by calculation, 5.8 to 7.9 A with tolerances.
 - **Over-voltage stop (D2 + D3 + U6).** Two 68 V Zeners in series, turns everything off at about 145 V.
 - **D20** stops braking energy from going back into the 100 V supply.
-- **MOSFETs and D20 lie flat under the board** and use the chassis as heatsink. The 7 mm holes are for the M3 screws. 6.5 mm would also fit an M3 cap head (5.5 mm).
+- **MOSFETs and D20 lie flat under the board** and use the chassis as heatsink. The five 5.4 mm holes are for the Allen key. The M3 screws go into the MOSFETs before the board goes on. A 5 mm cap head also fits through the hole, a standard 5.5 mm head does not.
 - **J3 stays 3-way** with the middle empty, so M+ and M- are far apart.
 - **Gate resistors R19 to R22 are 100 ohm** (33 ohm before 29 December). They slow down the switch-on and cut the voltage spike inside the MOSFETs from about 460 V to about 180 V at full load, for about 0.4 W more heat. More or bigger capacitors do not do this: the spike is made by the MOSFET legs, behind the capacitors.
 - **Snubbers R29/C18 and R30/C19** calm the ringing. Fit them.
@@ -65,7 +65,7 @@ EBAZ4205 `DATA1` to J1: 5 to 1 (AH), 6 to 2 (AL), 7 to 3 (BH), 8 to 4 (BL), 9 to
 | KiCad ERC and DRC, schematic against PCB | 0 errors, 0 unconnected |
 | FPGA side to power side copper | 8.1 mm |
 | Switching loop from the copper (PyPEEC) | 8.8 nH for the board, about 24.5 nH with the bent MOSFET legs |
-| Motor path in the copper | about 24 mohm, about 6 C rise at 5 A and 22 C at 10 A |
+| Motor path in the copper | about 23 mohm, about 6 C rise at 5 A and 22 C at 10 A |
 | Order zip against the board (`fab/ORDER_CHECK.txt`) | same copper, mask, holes, edge and text |
 | Pin numbers of U1 to U4, U8 and Q1 to Q4 against the makers' datasheets | match |
 | SPICE, 29 motor operations | pass |
@@ -84,8 +84,8 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 ## Building it
 
 1. Before ordering, print the board at 100 % and lay the real MOSFETs, D20, terminals and big capacitors on it.
-2. 10 mm standoffs, chassis earthed. One silicone sheet of about 70 x 25 mm under all four MOSFETs (they sit only 0.3 mm apart, single pads would overlap), and a pad under D20 if its back is metal.
-3. Screw the MOSFETs to the chassis first, then solder their legs. Keep the legs as short as you can: they make most of the voltage spike.
+2. 10 mm standoffs or longer, never shorter: the M3 cap heads (3 mm high) stay under the board, with about 1.7 mm of air above them. No thick washers. Chassis earthed. One silicone sheet of about 70 x 25 mm under all four MOSFETs (they sit only 0.3 mm apart, single pads would overlap), and a pad under D20 if its back is metal.
+3. Screw the MOSFETs and D20 to the chassis loosely, put the board on, tighten the screws through the holes with the Allen key, then solder the legs. Keep the legs as short as you can: they make most of the voltage spike.
 4. Cut the legs of the top parts short. The MOSFETs sit right below them.
 5. First power-on at low voltage with a current limit.
 6. After switching off, wait at least one minute before touching the board. The capacitors fall below 60 V after about 20 s and below 30 V after about 46 s (SPICE). The red LED D14 shows that they are still charged, but check with a meter.
@@ -98,5 +98,6 @@ Results are in `../simulation/rev5/`. Motor values used: 3.5 ohm (also 2 ohm), K
 - **29 December:** layout made. The three screw terminals first faced the inside of the board and were turned round.
 - **29 December:** wiring values taken from the real copper and the MOSFET legs. The spike inside the MOSFETs was higher than the earlier runs showed, which left out the legs. R19 to R22 changed from 33 to 100 ohm. No track moved, so the Gerber files are the same.
 - **29 December:** checked before ordering: zip against the board, pins against the datasheets, all 262 pins of the driver board against the planned circuit. No errors found.
+- **29 December:** screw holes made smaller, from 7 to 5.4 mm, and the copper brought closer to them (1 mm from the hole edge), 186 mm2 more copper. The net classes are now stored as patterns, because KiCad deleted them when the schematic was opened, and then the 8 mm isolation rule no longer checked anything.
 
 **Rev 4 warning:** Rev 4 and older are on the `rev4` branch, not here. The supply terminal of the Rev 4 PCB also faces the inside of the board, and its other large terminals use the same rotation. This is not fixed. Do not order Rev 4 as it is.
