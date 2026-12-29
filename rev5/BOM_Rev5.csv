@@ -1,0 +1,95 @@
+Board,Ref,Value,MPN,Footprint,Status,Source,Notes
+driver_board,C1,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U7 supply
+driver_board,C2,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,5 V bulk
+driver_board,C3,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"holds the limit voltage steady, close to U8 pin 9"
+driver_board,C4,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U8 supply
+driver_board,C5,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U6 supply
+driver_board,C6,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U1 logic supply
+driver_board,C7,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U2 logic supply
+driver_board,C8,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U3 logic supply
+driver_board,C9,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U4 logic supply
+driver_board,C10,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"U1 gate supply, close to pins 8 and 5"
+driver_board,C11,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"U2 gate supply, close to pins 8 and 5"
+driver_board,C12,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"U3 gate supply, close to pins 8 and 5"
+driver_board,C13,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"U4 gate supply, close to pins 8 and 5"
+driver_board,C14,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U1 gate supply
+driver_board,C15,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U2 gate supply
+driver_board,C16,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U3 gate supply
+driver_board,C17,10uF,10uF 25V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,U4 gate supply
+driver_board,C18,4.7nF/630V,KEMET C1206C472JBGACTU,Capacitor_SMD:C_1206_3216Metric,BUY,DigiKey / element14,"spike filter, C0G"
+driver_board,C19,4.7nF/630V,KEMET C1206C472JBGACTU,Capacitor_SMD:C_1206_3216Metric,BUY,DigiKey / element14,"spike filter, C0G"
+driver_board,C20,0.47uF/250V,TDK C4532X7R2E474K230KA,Capacitor_SMD:C_1812_4532Metric,BUY,DigiKey / element14,"straight across leg A, shortest loop"
+driver_board,C21,0.47uF/250V,TDK C4532X7R2E474K230KA,Capacitor_SMD:C_1812_4532Metric,BUY,DigiKey / element14,"straight across leg B, shortest loop"
+driver_board,C22,0.47uF/250V,TDK C4532X7R2E474K230KA,Capacitor_SMD:C_1812_4532Metric,BUY,DigiKey / element14,"straight across leg A, shortest loop"
+driver_board,C23,0.47uF/250V,TDK C4532X7R2E474K230KA,Capacitor_SMD:C_1812_4532Metric,BUY,DigiKey / element14,"straight across leg B, shortest loop"
+driver_board,C24,470uF/250V,Rubycon 250BXW470MEFR18X50,Capacitor_THT:CP_Radial_D18.0mm_P7.50mm,BUY,DigiKey / element14,bus capacitor
+driver_board,C25,470uF/250V,Rubycon 250BXW470MEFR18X50,Capacitor_THT:CP_Radial_D18.0mm_P7.50mm,BUY,DigiKey / element14,bus capacitor
+driver_board,C26,100uF/35V,100uF 35V 8 mm,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,BUY,Taobao,15 V bulk
+driver_board,C27,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"passes only a changing signal: a stuck heartbeat, high or low, does nothing"
+driver_board,C28,100nF,100nF 50V X7R 1206,Capacitor_SMD:C_1206_3216Metric,BUY,Taobao,"heartbeat store, empties in about 1.5 ms"
+driver_board,D2,68V 0.5W,MMSZ5266B 68V 0.5W SOD-123,Diode_SMD:D_SOD-123,BUY,Taobao,"cut-off level, band to R18"
+driver_board,D3,68V 0.5W,MMSZ5266B 68V 0.5W SOD-123,Diode_SMD:D_SOD-123,BUY,Taobao,"cut-off level, band to D2"
+driver_board,D4,SS24,SS24,Diode_SMD:D_SMA,BUY,Taobao,"Q1 fast turn-off, band to driver"
+driver_board,D5,SS24,SS24,Diode_SMD:D_SMA,BUY,Taobao,"Q2 fast turn-off, band to driver"
+driver_board,D6,SS24,SS24,Diode_SMD:D_SMA,BUY,Taobao,"Q3 fast turn-off, band to driver"
+driver_board,D7,SS24,SS24,Diode_SMD:D_SMA,BUY,Taobao,"Q4 fast turn-off, band to driver"
+driver_board,D8,US1M,US1M,Diode_SMD:D_SMA,BUY,Taobao,bootstrap diode 1000 V 75 ns
+driver_board,D9,US1M,US1M,Diode_SMD:D_SMA,BUY,Taobao,bootstrap diode 1000 V 75 ns
+driver_board,D10,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"U8 trips: AH off, band to OC_N"
+driver_board,D11,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"U8 trips: BH off, band to OC_N"
+driver_board,D12,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"heartbeat pump, band to HB_2"
+driver_board,D13,BAT54WS,BAT54WS SOD-323,Diode_SMD:D_SOD-323,BUY,Taobao,"heartbeat pump, band to HB_3"
+driver_board,D14,LED red,"red LED 1206, bright at 2 mA",LED_SMD:LED_1206_3216Metric,BUY,Taobao,"glows while the bus is still charged, cathode to GNDPWR"
+driver_board,D20,MBR20200CT,MBR20200CT,Package_TO_SOT_THT:TO-220F-3_Horizontal_TabUp,OWNED,,"lets energy out of the supply, never back. Flat under the board edge, screwed to the chassis"
+driver_board,J1,FPGA (PMOD),"2x6 pin header 2.54 mm, male, straight",HV_Spindle_Local:PMOD_2x06_P2.54mm_Male_Vertical,BUY,Taobao,"Pmod numbering: 1 AH, 2 AL, 3 BH, 4 BL, 7 HB, 8 OC_N, 9 READY, 5 and 11 GND, 6 and 12 (3.3 V of the FPGA board) and 10 not used"
+driver_board,J2,"SUPPLY: +100V, 0V, +15V",screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,Taobao,"1 +100 V through an inline 8 A fuse, 2 GNDPWR, 3 +15V isolated supply"
+driver_board,J3,"MOTOR: M+, empty, M-",screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,Taobao,"motor wires on pins 1 and 3, middle pin stays empty"
+driver_board,J4,BRAKE BOARD (optional),screw terminal 5.08 mm 3-way,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-3-5.08_1x03_P5.08mm_Horizontal,BUY,not needed now,"leave empty. Only for a motor with low resistance, with the separate brake board"
+driver_board,J5,5V IN,JST XH 2-pin header B2B-XH-A,Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,BUY,Taobao,"5 V for the logic side, less than 100 mA, from the FPGA board or a USB charger"
+driver_board,Q1,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q2,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q3,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,Q4,IPW60R018CFD7,IPW60R018CFD7XKSA1,Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp,OWNED,,"flat under the board edge, screwed to the chassis with an insulating pad"
+driver_board,R1,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round and when U8 trips
+driver_board,R2,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round
+driver_board,R3,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round and when U8 trips
+driver_board,R4,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,limits current when U7 turns round
+driver_board,R9,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"gate off when U7 lets go, also while the FPGA starts up"
+driver_board,R10,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"gate off when U7 lets go, also while the FPGA starts up"
+driver_board,R11,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"gate off when U7 lets go, also while the FPGA starts up"
+driver_board,R12,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"gate off when U7 lets go, also while the FPGA starts up"
+driver_board,R13,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"current limit line pull-up, 3.3 V with R47 and R48"
+driver_board,R14,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,sets the current limit: 6.9 A
+driver_board,R15,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,sets the current limit: 6.9 A
+driver_board,R16,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,softens the heartbeat edges
+driver_board,R17,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,sets the current limit: 6.9 A
+driver_board,R18,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"LED current, about 4 mA at 145 V"
+driver_board,R19,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q1 turn-on speed
+driver_board,R20,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q2 turn-on speed
+driver_board,R21,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q3 turn-on speed
+driver_board,R22,33,33 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,Q4 turn-on speed
+driver_board,R23,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q1 off
+driver_board,R24,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q2 off
+driver_board,R25,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q3 off
+driver_board,R26,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps Q4 off
+driver_board,R27,4.7,4.7 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,bootstrap charging current
+driver_board,R28,4.7,4.7 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,bootstrap charging current
+driver_board,R29,4.7 2W,Bourns CRM2512-JW-4R7ELF,Resistor_SMD:R_2512_6332Metric,BUY,DigiKey / element14,"spike filter, close to Q1"
+driver_board,R30,4.7 2W,Bourns CRM2512-JW-4R7ELF,Resistor_SMD:R_2512_6332Metric,BUY,DigiKey / element14,"spike filter, close to Q2"
+driver_board,R39,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,empties C28 when the heartbeat stops
+driver_board,R40,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"empties the bus capacitors after power-off, below 30 V in about 50 s"
+driver_board,R41,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"empties the bus capacitors after power-off, below 30 V in about 50 s"
+driver_board,R42,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"empties the bus capacitors after power-off, below 30 V in about 50 s"
+driver_board,R43,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"empties the bus capacitors after power-off, below 30 V in about 50 s"
+driver_board,R44,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,lets U6 pull READY low
+driver_board,R45,2.2k,2.2k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,"in parallel with R17, together 1.1k"
+driver_board,R46,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,keeps the bleeder working if the LED fails
+driver_board,R47,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,with R13 and R48: 3.3 V high level from the 5 V
+driver_board,R48,10k,10k 1% 1206,Resistor_SMD:R_1206_3216Metric,BUY,Taobao,with R13 and R47: 3.3 V high level from the 5 V
+driver_board,U1,1ED3122MU12H,1ED3122MU12HXUMA1,Package_SO:SOIC-8_7.5x5.85mm_P1.27mm,OWNED,,gate driver for Q1 (A high side)
+driver_board,U2,1ED3122MU12H,1ED3122MU12HXUMA1,Package_SO:SOIC-8_7.5x5.85mm_P1.27mm,OWNED,,gate driver for Q2 (B high side)
+driver_board,U3,1ED3122MU12H,1ED3122MU12HXUMA1,Package_SO:SOIC-8_7.5x5.85mm_P1.27mm,OWNED,,gate driver for Q3 (A low side)
+driver_board,U4,1ED3122MU12H,1ED3122MU12HXUMA1,Package_SO:SOIC-8_7.5x5.85mm_P1.27mm,OWNED,,gate driver for Q4 (B low side)
+driver_board,U6,6N137,"6N137 (DIP-8, legs bent to 10.16 mm)",Package_DIP:DIP-8_W10.16mm,OWNED,,switches the bridge off when the bus is too high; bridges the isolation gap
+driver_board,U7,74HCT245D,74HCT245D,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,OWNED,,"DIR = READY switches all outputs off. Unused A and B pins both to GND, so no fight in either direction"
+driver_board,U8,TMCS1123B5A,TMCS1123B5AQDVGR (LCSC C22445469). TMCS1123A5AQDVGR (LCSC C22406673) fits too,HV_Spindle_Local:TI_SOIC-10W_DVG_10.3x10.3mm,BUY,LCSC,isolated Hall current sensor in the motor wire

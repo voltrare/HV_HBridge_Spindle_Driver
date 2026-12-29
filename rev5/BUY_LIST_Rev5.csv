@@ -1,0 +1,31 @@
+Status,Where,Value,Part,Qty,Used at
+BUY,DigiKey / element14,4.7 2W,Bourns CRM2512-JW-4R7ELF,2,R29 R30
+BUY,DigiKey / element14,4.7nF/630V,KEMET C1206C472JBGACTU,2,C18 C19
+BUY,DigiKey / element14,470uF/250V,Rubycon 250BXW470MEFR18X50,2,C24 C25
+BUY,DigiKey / element14,0.47uF/250V,TDK C4532X7R2E474K230KA,4,C20 C21 C22 C23
+BUY,LCSC,TMCS1123B5A,TMCS1123B5AQDVGR (LCSC C22445469). TMCS1123A5AQDVGR (LCSC C22406673) fits too,1,U8
+BUY,Taobao,100nF,100nF 50V X7R 1206,13,C1 C4 C5 C6 C7 C8 C9 C10 C11 C12 C13 C27 C28
+BUY,Taobao,100uF/35V,100uF 35V 8 mm,1,C26
+BUY,Taobao,10k,10k 1% 1206,14,R13 R14 R23 R24 R25 R26 R39 R40 R41 R42 R43 R46 R47 R48
+BUY,Taobao,10uF,10uF 25V X7R 1206,6,C2 C3 C14 C15 C16 C17
+BUY,Taobao,2.2k,2.2k 1% 1206,13,R1 R2 R3 R4 R9 R10 R11 R12 R15 R17 R18 R44 R45
+BUY,Taobao,connector,"2x6 pin header 2.54 mm, male, straight",1,J1
+BUY,Taobao,33,33 1% 1206,5,R16 R19 R20 R21 R22
+BUY,Taobao,4.7,4.7 1% 1206,2,R27 R28
+BUY,Taobao,BAT54WS,BAT54WS SOD-323,4,D10 D11 D12 D13
+BUY,Taobao,connector,JST XH 2-pin header B2B-XH-A,1,J5
+BUY,Taobao,68V 0.5W,MMSZ5266B 68V 0.5W SOD-123,2,D2 D3
+BUY,Taobao,SS24,SS24,4,D4 D5 D6 D7
+BUY,Taobao,US1M,US1M,2,D8 D9
+BUY,Taobao,LED red,"red LED 1206, bright at 2 mA",1,D14
+BUY,Taobao,connector,screw terminal 5.08 mm 3-way,2,J2 J3
+BUY,not needed now,connector,screw terminal 5.08 mm 3-way,1,J4
+OWNED,,1ED3122MU12H,1ED3122MU12HXUMA1,4,U1 U2 U3 U4
+OWNED,,6N137,"6N137 (DIP-8, legs bent to 10.16 mm)",1,U6
+OWNED,,74HCT245D,74HCT245D,1,U7
+OWNED,,IPW60R018CFD7,IPW60R018CFD7XKSA1,4,Q1 Q2 Q3 Q4
+OWNED,,MBR20200CT,MBR20200CT,1,D20
+BUY,Taobao,insulating pad TO-247,silicone pad + bush,4,Q1-Q4
+BUY,Taobao,insulating pad TO-220,silicone pad + bush,1,"D20, only if its back is metal"
+BUY,Taobao,standoff M3 10 mm,with screws,4,board to chassis
+BUY,Taobao,inline fuse,6x30 mm ceramic 8 A 500 V + inline holder,1,in the +100 V supply wire
